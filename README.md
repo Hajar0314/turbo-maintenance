@@ -181,7 +181,13 @@ Après avoir reconstruit le tableau, enregistrer sa nouvelle version et son poin
 
 Le MD5 du pointeur `.dvc` correspond au `data_md5` des runs MLflow entraînés sur cette version du tableau.
 Le stockage distant DVC est le dossier Google Drive configuré dans `.dvc/config`. Après avoir cloné le dépôt, récupérer le tableau avec `dvc pull`.
-La première connexion à Google Drive peut demander une autorisation dans le navigateur ; les jetons d'accès restent dans le cache local et ne sont pas commités.
+L'application OAuth Google fournie par défaut avec DVC est actuellement bloquée. Créer un projet Google Cloud personnel, activer l'API Google Drive et créer un client OAuth de type « application de bureau » (voir la [documentation DVC](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended)).
+Configurer ensuite le client localement, sans publier les identifiants :
+
+    dvc remote modify gdrive --local gdrive_client_id <client-id>
+    dvc remote modify gdrive --local gdrive_client_secret <client-secret>
+
+`--local` écrit dans `.dvc/config.local`, exclu de Git. La première connexion demandera ensuite une autorisation Google dans le navigateur ; les jetons restent dans le cache local et ne sont pas commités.
 Le modèle du test final est enregistré avec le run.
 
 ## Surveillance
