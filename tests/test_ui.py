@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from turboai.client import APIError, TurboaiClient
+from ui.theme import CSS
 
 APP = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
 PRED = {
@@ -46,11 +47,31 @@ def test_login_button_without_key_asks_for_it(app):
     assert not app.exception and "clé API" in app.warning[0].value
 
 
+def test_non_ascii_api_key_shows_a_validation_error(app, monkeypatch):
+    monkeypatch.setattr(TurboaiClient, "me", lambda self: pytest.fail("A non-ASCII key must not be sent"))
+    app.run()
+    app.text_input(key="api_key").set_value("clé-é").run()
+
+    assert not app.exception
+    assert any("non ASCII" in warning.value for warning in app.warning)
+
+
 def test_logout_returns_to_login(app, monkeypatch):
     login(app, monkeypatch)
     assert len(app.sidebar.radio) == 1
     app.sidebar.button(key="btn_logout").click().run()
     assert not app.exception and len(app.sidebar.radio) == 0 and app.text_input(key="api_key").value == ""
+
+
+def test_login_styles_are_removed_after_authentication(app, monkeypatch):
+    login(app, monkeypatch)
+
+    assert not any("lg-top" in markdown.value for markdown in app.markdown)
+
+
+def test_sidebar_can_expand_but_cannot_be_collapsed_from_its_button():
+    assert '[data-testid="stToolbar"], [data-testid="stDecoration"]' not in CSS
+    assert 'section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { display:none !important; }' in CSS
 
 
 def go(app, page):
@@ -176,6 +197,18 @@ def test_unreachable_api_is_shown(app, monkeypatch):
     assert "injoignable" in app.error[0].value
 
 
+def test_api_timeout_is_shown_as_slow_response(app, monkeypatch):
+    def timeout(self, q):
+        raise httpx.ReadTimeout("délai dépassé")
+
+    monkeypatch.setattr(TurboaiClient, "question", timeout)
+    login(app, monkeypatch)
+    go(app, "Assistant IA")
+    app.text_area(key="question").set_value("Comment inspecter ?")
+    app.button(key="btn_question").click().run()
+    assert any("Délai dépassé" in e.value for e in app.error)
+
+
 def test_manager_decision_form(app, monkeypatch):
     sent = []
     monkeypatch.setattr(TurboaiClient, "decide", lambda self, u, c, d, m="": sent.append((u, c, d)) or {"saved": True})
@@ -200,6 +233,44 @@ def test_assistant_shows_answer_and_sources(app, monkeypatch):
     assert not app.exception
     assert any("boroscopie_procedure.md" in c.value for c in app.caption)
     assert any("Faire une boroscopie." in m.value for m in app.markdown)
+
+
+@pytest.mark.parametrize("role", ["technicien", "responsable", "administrateur"])
+def test_assistant_has_no_frequent_questions_for_any_role(app, monkeypatch, role):
+    monkeypatch.setattr(TurboaiClient, "fleet", lambda self, cycle=None: [])
+    login(app, monkeypatch, role)
+    go(app, "Assistant IA")
+
+    labels = [button.label for button in app.button]
+    assert "Questions fréquentes" not in [caption.value for caption in app.caption]
+    assert not any(
+        label in {
+            "Quelle procédure suivre pour une dégradation HPT ?",
+            "Quels sont les signes d'une dégradation LPT ?",
+            "Résume les consignes d'inspection.",
+        }
+        for label in labels
+    )
+
+
+def test_assistant_hides_sources_when_no_answer_is_returned(app, monkeypatch):
+    monkeypatch.setattr(
+        TurboaiClient,
+        "question",
+        lambda self, q: {
+            "reponse": "Je ne trouve pas la réponse dans les documents.",
+            "sources": ["regles_de_decision.md", "guide_diagnostic.md"],
+        },
+    )
+    login(app, monkeypatch)
+    go(app, "Assistant IA")
+    app.text_area(key="question").set_value("Quel est l’état du moteur 2 au vol 75 ?")
+    app.button(key="btn_question").click().run()
+
+    rendered = " ".join(item.value for item in [*app.markdown, *app.caption])
+    assert "Je ne trouve pas la réponse dans les documents." in rendered
+    assert "regles_de_decision.md" not in rendered and "guide_diagnostic.md" not in rendered
+    assert any("Aucun document du corpus" in item.value for item in app.info)
 
 
 def test_assistant_shows_api_error(app, monkeypatch):

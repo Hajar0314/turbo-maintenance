@@ -46,7 +46,9 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"], .stApp { font-family: 'Manrope', system-ui, sans-serif; color: @INK@; }
 .stApp { background: @WHITE@; }
-[data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer { visibility: hidden; height: 0; }
+[data-testid="stDecoration"], #MainMenu, footer { visibility: hidden; height: 0; }
+[data-testid="stToolbar"] [data-testid="stBaseButton-header"],
+[data-testid="stToolbar"] [data-testid="stMainMenuButton"] { display:none !important; }
 header[data-testid="stHeader"] { background: transparent; }
 .block-container { padding-top: 1.6rem; max-width: 1180px; }
 h1, h2, h3 { letter-spacing: -0.015em; color: @INK@; }
@@ -55,6 +57,9 @@ hr { border-color: @SKY_LINE@; }
 
 /* barre latérale */
 section[data-testid="stSidebar"] { background: @SKY@; border-right: 1px solid @SKY_LINE@; }
+@media (min-width: 769px) {
+  section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { display:none !important; }
+}
 .brand { display:flex; align-items:center; gap:.7rem; margin:.2rem 0 1.1rem; }
 .brand-mark { width:42px; height:42px; border-radius:12px; background:@ORANGE@; display:grid; place-items:center;
   box-shadow: 0 4px 12px rgba(247,147,30,.35); }
@@ -275,12 +280,12 @@ def badge(text: str, kind: str = "") -> str:
 # ---------- page de connexion ----------
 LOGIN_CSS = """
 <style>
-section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"],
-header[data-testid="stHeader"] { display:none !important; }
-.stApp { background: linear-gradient(180deg, #F7FBFE 0%, #EEF6FD 100%); }
-[data-testid="stMain"], [data-testid="stAppViewContainer"] { overflow-x:hidden; }
-.block-container, [data-testid="stMainBlockContainer"] { max-width:1240px; padding:0 1.5rem 3rem !important; }
-[data-testid="stMain"] { padding-top:0; }
+.stApp:has(.lg-top) header[data-testid="stHeader"] { display:none !important; }
+.stApp:has(.lg-top) { background: linear-gradient(180deg, #F7FBFE 0%, #EEF6FD 100%); }
+.stApp:has(.lg-top) [data-testid="stMain"], .stApp:has(.lg-top) [data-testid="stAppViewContainer"] { overflow-x:hidden; }
+.stApp:has(.lg-top) .block-container, .stApp:has(.lg-top) [data-testid="stMainBlockContainer"] {
+  max-width:1240px; padding:0 1.5rem 3rem !important; }
+.stApp:has(.lg-top) [data-testid="stMain"] { padding-top:0; }
 
 /* en-tête pleine largeur */
 .lg-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:@WHITE@;

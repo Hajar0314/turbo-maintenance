@@ -17,18 +17,20 @@ import theme as th  # noqa: E402
 
 from turboai import config  # noqa: E402
 from turboai.client import APIError, TurboaiClient  # noqa: E402
+from turboai.rag.answer import PAS_TROUVE  # noqa: E402
 from turboai.train import feature_columns  # noqa: E402
 
-st.set_page_config(page_title="TurboAI · maintenance prédictive", page_icon="✈️", layout="wide")
+st.set_page_config(
+    page_title="TurboAI · maintenance prédictive",
+    page_icon="✈️",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 th.inject()
+login_css_slot = st.empty()
 
 ROLES = ("technicien", "responsable", "administrateur")
 DECISIONS = {"surveiller": "Surveiller", "inspecter": "Inspecter", "deposer": "Planifier la dépose"}
-EXAMPLES = [
-    "Quelle procédure suivre pour une dégradation HPT ?",
-    "Quels sont les signes d'une dégradation LPT ?",
-    "Résume les consignes d'inspection.",
-]
 LIMITS = (
     "Données simulées NASA N-CMAPSS (DS01, DS02 et DS03). Un moteur non signalé n'est pas garanti sain, la durée de vie restante "
     "est une estimation, et l'outil ne remplace pas les procédures du constructeur. La décision reste humaine."
@@ -55,6 +57,8 @@ def call(fn, *args):
         return True, fn(*args)
     except APIError as e:
         st.warning(f"Erreur {e.code} : {e.detail}")
+    except httpx.TimeoutException:
+        st.error("Délai dépassé : l'API ou le modèle prend trop de temps à répondre. Vérifiez Ollama, puis réessayez.")
     except httpx.HTTPError:
         st.error("API injoignable : uvicorn est-il lancé ?")
     return False, None
@@ -90,7 +94,7 @@ url, key = st.session_state["api_url"], st.session_state.get("api_key", "")
 
 def login_page(error: tuple[str, str] | None = None) -> None:
     """Page de connexion plein écran : présentation à gauche, paramètres de l'API à droite."""
-    st.markdown(th.LOGIN_CSS, unsafe_allow_html=True)
+    login_css_slot.markdown(th.LOGIN_CSS, unsafe_allow_html=True)
     st.markdown(th.login_header(error is not None), unsafe_allow_html=True)
     left, right = st.columns([1.55, 1], gap="large")
     left.markdown(th.login_hero(), unsafe_allow_html=True)
@@ -109,6 +113,12 @@ def login_page(error: tuple[str, str] | None = None) -> None:
 
 if not key:
     login_page()
+elif not key.isascii():
+    login_page(
+        ("warning", "La clé API contient des caractères non ASCII. Copiez la valeur exacte de la clé depuis le fichier .env.")
+    )
+else:
+    login_css_slot.empty()
 
 
 @st.cache_resource
@@ -752,10 +762,6 @@ elif page == "IA Insights":
 elif page == "Assistant IA":
     th.page_head("Assistant IA", "Posez une question sur les procédures : la réponse s'appuie sur les documents du corpus.")
     asked = None
-    st.caption("Questions fréquentes")
-    for col, q in zip(st.columns(len(EXAMPLES)), EXAMPLES, strict=True):
-        if col.button(q, key=f"ex_{EXAMPLES.index(q)}"):
-            asked = q
     question = st.text_area("Votre question", max_chars=500, key="question")
     if st.button("Demander", key="btn_question", type="primary") and question.strip():
         asked = question.strip()
@@ -767,7 +773,7 @@ elif page == "Assistant IA":
         cur = st.session_state.qa[-1]
         st.markdown(f"**{th.esc(cur['q'])}**")
         st.markdown(cur["reponse"])
-        if cur["sources"]:
+        if cur["sources"] and cur["reponse"].strip() != PAS_TROUVE:
             st.markdown("".join(f'<span class="source">{th.esc(s)}</span>' for s in cur["sources"]), unsafe_allow_html=True)
             st.caption("Sources : " + ", ".join(cur["sources"]))
         else:
