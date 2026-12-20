@@ -1,0 +1,61 @@
+# Deux conteneurs sur un même réseau : l'interface joint l'API par son nom de service (http://api:8000).
+# Ollama tourne sur le PC, pas dans un conteneur.
+services:
+  api:
+    build: .
+    image: turboai:0.1.0
+    env_file: .env                 # clés et réglages : jamais dans l'image
+    environment:
+      TURBOAI_LLM_URL: http://host.docker.internal:11434
+      TURBOAI_CORS_ORIGINS: http://localhost:8501
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data:ro
+      - ./corpus:/app/corpus:ro
+      # Créer ./index et ./logs AVANT « docker compose up » (voir README) : sous Linux, Docker les créerait sinon
+      # au nom de root et le conteneur (utilisateur « app ») ne pourrait pas y écrire.
+      - ./index:/app/index
+      - ./logs:/app/logs
+
+  ui:
+    image: turboai:0.1.0
+    command: ["python", "-m", "streamlit", "run", "ui/app.py", "--server.port=8501",
+              "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    # L'image porte le test de santé de l'API (port 8000) : ici il serait toujours en échec, on le remplace.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    environment:
+      TURBOAI_API_URL: http://api:8000
+      TURBOAI_MODELS_DIR: /app/models   # pour les explications de IA Insights
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mlflow:
+    image: turboai:0.1.0
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000",
+              "--backend-store-uri", "sqlite:////mlflow/mlflow.db",
+              "--default-artifact-root", "/home/hajar/turbo-maintenance/mlruns"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./mlflow.db:/mlflow/mlflow.db
+      # Existing MLflow runs store artifacts at this absolute host path.
+      - ./mlruns:/home/hajar/turbo-maintenance/mlruns
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

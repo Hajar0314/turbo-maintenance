@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Installer
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Qualité du code
+        run: ruff check turboai ui tests
+      - name: Tests
+        run: python -m pytest -q
+
+  image:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -t turboai:ci .
+      - name: Vérifier compose.yaml
+        run: |
+          cp .env.example .env
+          docker compose config -q
+      - name: Test de fumée de l'image
+        run: |
+          docker run -d --name turboai-ci -p 8000:8000 \
+            -e TURBOAI_API_KEY_TECHNICIEN=ci-tech -e TURBOAI_API_KEY_RESPONSABLE=ci-resp \
+            -e TURBOAI_API_KEY_ADMIN=ci-admin turboai:ci
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --retry-connrefused http://localhost:8000/health
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost:8000/v1/question \
+            -H "Content-Type: application/json" -d '{"question":"bonjour"}')
+          test "$code" = "401"
