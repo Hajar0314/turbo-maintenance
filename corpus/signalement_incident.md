@@ -1,0 +1,3 @@
+# Signaler un incident par message libre
+
+Sur la page Assistant IA, le technicien peut écrire un message libre de 500 caractères au plus, par exemple une vibration constatée sur un moteur. Le système en extrait une fiche : le numéro du moteur s'il est cité, un symptôme parmi vibration, surchauffe, perte de poussée, bruit, fuite ou autre, une urgence de 1 (faible) à 3 (critique) et un résumé court. Cette extraction est faite par un modèle de langage : une fiche valide n'est pas forcément juste, le technicien la relit et la corrige si besoin. La fiche n'est pas transmise automatiquement : il la communique lui-même au responsable, sans attendre pour une urgence de niveau 3 (règle interne fictive).

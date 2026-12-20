@@ -1,0 +1,3 @@
+# Utiliser la page Diagnostic
+
+La page Diagnostic analyse un vol à la fois. Le technicien choisit la source des mesures : simulation NASA (un moteur et un vol du jeu de données), fichier CSV ou saisie manuelle. En saisie manuelle, seules les mesures modifiées changent, les autres gardent la valeur du vol choisi. Après « Analyser ce vol », trois cartes apparaissent : l'état de santé avec sa probabilité de dégradation, le type de dégradation et la durée de vie restante. Un graphique donne les cinq facteurs les plus influents, en orange quand ils poussent vers « dégradé » et en bleu vers « sain ». « Enregistrer le diagnostic » ajoute le résultat à l'historique.

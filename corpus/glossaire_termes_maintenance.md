@@ -1,0 +1,3 @@
+# Glossaire des termes de maintenance
+
+Dépose : retrait du moteur de l'avion pour une intervention en atelier. Vol ou cycle : un décollage suivi d'un atterrissage, unité de comptage de l'usure. BP et HP : basse pression et haute pression. Boroscope : caméra montée sur une sonde souple. Consigner : verrouiller une énergie pour empêcher sa remise en service pendant l'intervention. Faux positif : alerte émise à tort. Faux négatif : dégradation manquée. Rappel : part des vraies dégradations signalées. Spécificité : part des vols sains correctement non signalés. Dérive : écart croissant entre les données reçues et celles de l'entraînement, chiffré par le PSI. N-CMAPSS : jeu de données NASA de moteurs simulés.

@@ -1,0 +1,3 @@
+# Parcours de l'air dans le moteur
+
+L'air entre par la soufflante, mesurée à l'entrée (P2, T2) et à la sortie (P21), puis il se sépare : une partie contourne le moteur dans le conduit de dérivation (P15), le reste traverse le compresseur basse pression (T24, P24), puis le compresseur haute pression (T30, Ps30). Il arrive dans la chambre de combustion (P40), où le carburant est injecté (Wf). Les gaz chauds traversent la turbine haute pression (T48), qui entraîne le compresseur haute pression (régime Nc), puis la turbine basse pression (T50, P50), qui entraîne la soufflante (régime Nf). Lire les capteurs dans cet ordre aide à situer le module d'où vient un écart. Ce schéma est générique et ne remplace pas le manuel constructeur.

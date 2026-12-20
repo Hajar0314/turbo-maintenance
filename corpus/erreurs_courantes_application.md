@@ -1,0 +1,3 @@
+# Erreurs courantes de l'application
+
+Le message « API injoignable » indique que le serveur n'est pas lancé. L'erreur 401 indique une clé absente ou fausse. L'erreur 403 indique une clé valable dont les droits ne suffisent pas : la flotte et les décisions sont réservées au responsable, la reconstruction de l'index à l'administrateur. L'erreur 422 signale une requête refusée, souvent parce qu'une variable manque ou parce que le moteur n'a pas d'historique. L'erreur 502 vient d'un modèle de langage local qui ne répond pas ou donne une réponse inutilisable. L'erreur 503 vient d'un modèle ou de l'index des documents non chargé, et l'erreur 500 de clés du serveur mal configurées. Dans ces deux derniers cas, il faut prévenir l'administrateur.

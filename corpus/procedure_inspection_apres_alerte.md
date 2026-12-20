@@ -1,0 +1,3 @@
+# Procédure après une alerte de dégradation
+
+Quand TurboAI signale un moteur, le technicien suit ces étapes dans l'ordre. D'abord, il relit les trois derniers vols du moteur dans l'onglet Diagnostic pour vérifier que l'alerte est stable et non isolée. Ensuite, il lit le type de dégradation annoncé (HPT, LPT ou HPT+LPT) et consulte la fiche correspondante. Puis il prépare l'inspection du module indiqué, en commençant par une boroscopie. Enfin, il transmet le résultat au responsable maintenance, qui décide de surveiller, d'inspecter plus en détail ou de planifier la dépose. Toute alerte traitée est consignée avec un commentaire.

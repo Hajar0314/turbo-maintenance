@@ -1,0 +1,3 @@
+# Lire la page Monitoring
+
+La page Monitoring trace l'évolution d'une variable d'un vol à l'autre, pour un ou plusieurs moteurs. On choisit une famille de capteurs (conditions de vol, températures, pressions, régimes, carburant), puis une variable et une période. Chaque moteur est comparé à sa propre référence : un point orange marque une valeur à plus de trois écarts-types de cette référence. Les tirets verticaux indiquent le début de dégradation connu dans la simulation, information qui n'existe pas sur un vrai moteur. Un point isolé peut venir des conditions de vol, alors qu'une dérive qui s'installe sur plusieurs vols est plus parlante. Une seconde courbe compare plusieurs capteurs d'un même moteur, en écarts à la référence.

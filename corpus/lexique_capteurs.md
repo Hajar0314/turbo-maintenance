@@ -1,0 +1,3 @@
+# Lexique des capteurs
+
+Wf : débit de carburant. Nf : régime de la soufflante. Nc : régime du compresseur. T24 : température en sortie du compresseur basse pression. T30 : température en sortie du compresseur haute pression. T48 : température en sortie de la turbine haute pression. T50 : température en sortie de la turbine basse pression. P2 : pression à l'entrée de la soufflante. P15 : pression dans le conduit de dérivation. P21 : pression en sortie de soufflante. P24 : pression en sortie du compresseur basse pression. Ps30 : pression statique en sortie du compresseur haute pression. P40 : pression dans la chambre de combustion. P50 : pression en sortie de la turbine basse pression.

@@ -1,0 +1,3 @@
+# Lire la page IA Insights
+
+La page IA Insights montre ce qui pèse dans le score de santé, pour toute la flotte puis pour un vol précis, et permet de comparer deux moteurs. Le modèle de santé étant linéaire, la contribution d'une variable est exacte : son coefficient multiplié par l'écart de la valeur à la moyenne d'entraînement, exprimé en écarts-types. Une contribution positive pousse vers « dégradé », une négative vers « sain ». Ces contributions décrivent le calcul du modèle, pas la cause physique de la panne : elles servent à juger si une alerte est crédible, jamais à la remplacer par une inspection. Si le modèle n'est pas lisible, la page affiche « Explications indisponibles ».

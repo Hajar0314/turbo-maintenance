@@ -1,0 +1,3 @@
+# Moteur suspect mais non signalé
+
+Le modèle peut manquer une dégradation, et c'est l'erreur la plus grave, car la panne n'est alors pas anticipée. Si un technicien constate une vibration, une surchauffe, un bruit ou une fuite sur un moteur que TurboAI ne signale pas, l'observation prime sur l'absence d'alerte. Il compare les derniers vols dans la page Monitoring, consigne l'incident, puis demande au responsable une inspection sans attendre un signal du modèle. Le constat, même négatif, est écrit dans le commentaire de la décision : c'est ce qui permet de mesurer les dégradations manquées et d'améliorer le modèle.

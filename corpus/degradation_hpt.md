@@ -1,0 +1,3 @@
+# Dégradation de la turbine haute pression (HPT)
+
+La turbine haute pression (HPT) est le module placé juste après la chambre de combustion. Quand son rendement baisse, les capteurs montrent souvent une température T48 plus élevée à conditions de vol égales, un débit de carburant Wf plus important pour la même poussée, et un régime Nc du compresseur qui se décale. Ces signes apparaissent progressivement sur plusieurs vols. L'usure des aubes et l'augmentation des jeux en bout d'aube en sont les causes habituelles. L'inspection recommandée est une boroscopie des aubes de la turbine haute pression, avec relevé des jeux.

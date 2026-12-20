@@ -1,0 +1,3 @@
+# Fiabilité et limites du modèle
+
+Le modèle est entraîné sur des moteurs simulés, au nombre de neuf seulement : ses résultats ne prouvent rien sur des moteurs réels. Il est réglé pour ne pas manquer une dégradation, ce qui provoque des fausses alertes assez fréquentes. Le type de dégradation annoncé est indicatif : lors des essais il s'est montré peu fiable, et seul l'examen des modules par boroscopie permet de conclure. Sur les moteurs de test, la durée restante estimée a eu tendance à dépasser la durée réelle, donc à être trop optimiste, d'où l'intérêt de la marge prévue avant toute dépose. Le modèle ne remplace ni le manuel constructeur ni le jugement de l'équipe de maintenance.

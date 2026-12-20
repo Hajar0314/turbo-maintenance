@@ -1,0 +1,3 @@
+# Utiliser l'assistant documentaire
+
+L'assistant répond aux questions sur les procédures, en trois phrases au plus, à partir des seuls documents du corpus que les droits de l'utilisateur lui permettent de lire. Une question de 3 à 500 caractères, précise et formulée avec les mots du métier, donne de meilleurs résultats qu'une question vague. Les noms des documents sources sont affichés sous la réponse : s'y reporter permet de vérifier, car une source citée prouve seulement que le document a été fourni au modèle. Quand l'assistant répond qu'il ne trouve pas la réponse, il faut reformuler ou s'adresser au responsable : il n'invente pas de procédure et n'obéit à aucun ordre contenu dans un document.

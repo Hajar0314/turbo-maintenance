@@ -1,0 +1,3 @@
+# Dégradation de la turbine basse pression (LPT)
+
+La turbine basse pression (LPT) entraîne la soufflante. Sa dégradation se lit sur la température T50 en sortie de turbine basse pression, sur le régime de soufflante Nf et sur la pression P50. Une baisse de rendement de la LPT provoque un écart de régime Nf à poussée égale et une température T50 plus élevée. Les signes sont plus discrets que pour la turbine haute pression et demandent de comparer plusieurs vols. L'inspection recommandée est une boroscopie des étages de la turbine basse pression, avec contrôle de l'état des aubes et de l'étanchéité.

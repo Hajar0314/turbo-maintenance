@@ -1,0 +1,3 @@
+# Inspections programmées
+
+Les inspections programmées suivent le calendrier du manuel constructeur : elles ont lieu même si TurboAI ne signale aucun moteur. Le modèle peut conduire à avancer une inspection, jamais à en repousser une : un moteur non signalé, ou dont la durée restante estimée est élevée, garde son échéance. Quand une inspection programmée tombe peu après une alerte, le responsable peut les regrouper pour n'immobiliser le moteur qu'une fois, à condition que l'inspection couvre bien le module annoncé. Les résultats sont consignés comme ceux d'une inspection après alerte et servent de point de comparaison pour les suivantes (règle interne fictive).

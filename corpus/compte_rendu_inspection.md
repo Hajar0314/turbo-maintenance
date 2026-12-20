@@ -1,0 +1,3 @@
+# Compte rendu d'inspection
+
+Chaque inspection donne lieu à un compte rendu rédigé par le technicien. Il indique le moteur, le vol le plus récent, le module examiné, l'outillage utilisé et la date. Pour chaque étage observé, il décrit le défaut constaté et son étendue, images jointes. Il classe l'ensemble en trois niveaux fictifs : rien à signaler, défaut mineur à suivre à la prochaine inspection, défaut majeur à transmettre sans délai au responsable. Le technicien signe le document, que le responsable utilise ensuite pour décider de surveiller, d'inspecter plus en détail ou de planifier la dépose.

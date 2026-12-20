@@ -1,0 +1,3 @@
+# Comment un vol est résumé et comparé
+
+Les capteurs mesurent une fois par seconde, ce qui représente beaucoup trop de valeurs : chaque vol est donc résumé par cinq statistiques par variable, la moyenne, l'écart-type, le minimum, le maximum et la pente. Un fichier CSV pour la page Diagnostic contient une ligne par vol, avec les colonnes unit et cycle, puis toutes ces variables, par exemple T48_mean ou Nf_slope ; si des colonnes manquent, l'application les indique. Pour la durée restante, le modèle compare aussi le vol à la médiane des dix premiers vols du même moteur, appelée sa référence. Un moteur absent de l'historique n'a pas de référence et l'analyse est refusée.
