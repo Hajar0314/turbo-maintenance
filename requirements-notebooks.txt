@@ -1,0 +1,5 @@
+-r requirements.txt
+scipy>=1.11
+matplotlib>=3.8
+seaborn>=0.13
+ipykernel>=6.29
