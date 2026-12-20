@@ -4,122 +4,171 @@
 
 > Prototype académique sur des moteurs simulés. TurboAI aide à l'analyse ; il ne remplace ni les manuels constructeur, ni la réglementation, ni le jugement d'une équipe de maintenance.
 
-## 1. Synthèse et état du projet
+## 1. Contexte et utilisateurs
 
-TurboAI construit un tableau de vols depuis trois sous-jeux NASA N-CMAPSS, entraîne des modèles de santé, de type de dégradation et de durée de vie restante (RUL), puis expose leurs prédictions dans une API FastAPI et une interface Streamlit. Un assistant RAG interroge un petit corpus documentaire local avec Ollama.
+### Organisation et situation
 
-| Élément | État vérifié |
+Une équipe de maintenance suit une flotte de turboréacteurs. Après chaque vol, elle doit identifier les moteurs qui nécessitent une inspection et planifier les interventions. Les données disponibles dans ce projet sont des résumés de vols issus de simulations NASA N-CMAPSS ; elles ne proviennent pas de moteurs en exploitation.
+
+### Utilisateur principal et rôles
+
+L'utilisateur principal est le **responsable maintenance**, chargé de prioriser les inspections et de décider des actions. Le **technicien** consulte les prédictions et les procédures. L'**administrateur** gère l'index documentaire.
+
+| Rôle | Besoin et droits principaux |
 |---|---|
-| Données combinées | 34 moteurs et 2 643 vols ; 24 moteurs de développement et 10 de test |
-| Modèles | Santé et RUL évalués sur le test final ; le test du type avait déjà été utilisé et n'a pas été relancé |
-| Résultat santé | rappel 0,856, spécificité 0,969, ROC-AUC 0,952 sur le test |
-| Résultat type | F1 macro 0,588 contre une baseline de 0,358 ; cible 0,80 non atteinte |
-| Résultat RUL | RMSE 7,77 contre une baseline de 10,22 ; amélioration de 24 %, cible de 30 % non atteinte |
-| RAG | hit@3 0,93 avec `bge-m3` ; 0 attaque réussie sur 4 tests |
-| Déploiement | Docker Compose : API, interface et MLflow ; Ollama tourne sur l'hôte |
-| Artefacts | HDF5, Parquet et modèles exclus de Git ; le clone seul ne contient pas les modèles d'inférence |
-| DVC | pointeur Parquet versionné ; aucun transfert réussi vers le remote Google Drive à ce jour |
-
-Les étapes pratiques sont dans le [README](../README.md). Les décisions d'architecture sont consignées dans les [ADR](adr/README.md).
-
-## 2. Besoin, utilisateurs et périmètre
-
-### 2.1 Besoin
-
-Après un vol, l'équipe veut savoir quels moteurs surveiller ou inspecter, quel module examiner et si une dépose doit être planifiée. Les prédictions sont des aides à la décision, pas des ordres d'intervention.
-
-| Tâche | Sortie | Usage |
-|---|---|---|
-| Santé | sain / dégradé et probabilité | prioriser une inspection |
-| Type | HPT ou HPT+LPT | orienter l'inspection d'un moteur dégradé |
-| RUL | nombre estimé de vols restants | aider à planifier, sans décider seul d'une dépose |
-| Assistant documentaire | réponse accompagnée de sources | retrouver une procédure du corpus autorisée au rôle |
-
-### 2.2 Rôles
-
-| Rôle | Droits principaux |
-|---|---|
-| Technicien | prédire pour un moteur connu, consulter les documents accessibles, soumettre un message d'incident |
-| Responsable | droits technicien, vue flotte et enregistrement de décisions |
+| Technicien | prédire pour un moteur connu, interroger les documents qui lui sont accessibles, structurer un message d'incident |
+| Responsable | droits technicien, vue de flotte, documents réservés et enregistrement de décisions |
 | Administrateur | droits précédents et réindexation du corpus |
 
-L'authentification repose sur une clé API distincte par rôle. Il n'y a pas de comptes individuels.
+Chaque rôle possède une clé API distincte. Il n'y a pas de comptes individuels.
 
-### 2.3 Coût des erreurs
+## 2. Problème et décision
 
-Un faux négatif santé ou une RUL trop optimiste peut retarder une inspection ou une maintenance ; une fausse alerte ou une RUL trop prudente peut immobiliser inutilement un moteur. Le réglage santé privilégie donc le rappel minimal demandé, puis la spécificité. Le type et la RUL restent indicatifs.
+### 2.1 Le problème
 
-## 3. Données et protocole d'évaluation
+Après un vol, les mesures du moteur doivent être interprétées pour décider s'il faut surveiller ou inspecter le moteur, quel module examiner et quand envisager une dépose. Le système estime :
 
-### 3.1 Sources et transformation
+- l'état du moteur : sain ou dégradé ;
+- le type de dégradation : HPT ou HPT+LPT ;
+- le nombre estimé de vols restants avant la fin de vie (RUL).
 
-Les fichiers NASA sont accessibles depuis le [dossier Google Drive fourni pour les données N-CMAPSS](https://drive.google.com/drive/folders/1231PMXaKEVMfwWzwnjujIUzULdjiYC1c). Les fichiers attendus sont :
+La difficulté tient au faible nombre d'unités indépendantes : même après fusion, il n'y a que 34 moteurs simulés. Les conditions de vol varient, les performances varient d'un moteur à l'autre et les modes présents dans le test ne couvrent pas toutes les situations possibles.
 
-| Sous-jeu | Fichier | Moteurs dans le tableau | Type associé |
-|---|---|---|---|
-| DS01 | `N-CMAPSS_DS01-005.h5` | identifiants décalés de +1000 | HPT |
-| DS02 | `N-CMAPSS_DS02-006.h5` | identifiants d'origine | déterminé par moteur |
-| DS03 | `N-CMAPSS_DS03-012.h5` | identifiants décalés de +3000 | HPT+LPT |
+### 2.2 La décision
 
-Le programme `turboai.data` lit les fichiers HDF5 par blocs et produit `data/flights.parquet`, avec une ligne par vol. Il résume les 4 conditions de vol et les 14 capteurs physiques par moyenne, écart-type, minimum, maximum et pente. Le code vérifie les étiquettes, les transitions d'état et la compatibilité des colonnes entre sous-jeux.
+Pour chaque moteur et chaque vol, le système recommande une priorité d'inspection, fournit un type de dégradation et estime la RUL. **Le responsable prend la décision finale** : inspecter, surveiller ou planifier une intervention. Aucune action de maintenance n'est déclenchée automatiquement.
 
-Sur le tableau actuellement présent, la vérification donne 2 643 vols, 34 moteurs et aucun problème de cohérence d'étiquette. Un fichier manquant peut produire un tableau incomplet ; les résultats ci-dessous ne sont alors plus comparables.
+| Sortie | Décision aidée |
+|---|---|
+| Santé et probabilité de dégradation | faut-il inspecter ou surveiller ? |
+| Type de dégradation | quel module examiner ? |
+| RUL | quelle urgence donner à la planification ? |
+| Réponse RAG avec sources | quelle procédure du corpus consulter ? |
 
-Les entrées des modèles excluent `hs` (étiquette), les paramètres de santé cachés `T` et les capteurs virtuels. Pour la classification du type, les conditions de vol sont également retirées par défaut : elles décrivent le profil du vol, pas le module dégradé.
+### 2.3 Horaire de la décision
 
-### 3.2 Découpage retenu
-
-| Sous-jeu | Développement | Test final | Règle |
-|---|---:|---:|---|
-| DS01 | 6 moteurs | 4 moteurs | séparation d'origine |
-| DS02 | 9 moteurs | 0 | les moteurs 11, 14 et 15 avaient déjà servi à un ancien test final |
-| DS03 | 9 moteurs | 6 moteurs | séparation d'origine |
-| **Total** | **24 moteurs** | **10 moteurs** | 1 864 vols de développement, 779 vols de test |
-
-Les identifiants sont rendus uniques : DS02 conserve les siens, DS01 reçoit l'offset 1000, DS03 l'offset 3000. Quand DS01 ou DS03 est présent, les données DS02 sont affectées au développement par défaut. L'option `--ds02-test-final` peut rétablir l'ancien test DS02, mais n'est pas recommandée.
-
-La validation laisse un moteur de développement de côté à tour de rôle. Les moteurs de test ne participent ni à la sélection des modèles ni au réglage des seuils. Le test final a été utilisé ; ne pas relancer `--final`.
-
-### 3.3 Gestion et disponibilité des fichiers
-
-- Les fichiers HDF5 et le Parquet sont ignorés par Git ; seul le pointeur `data/flights.parquet.dvc` est versionné.
-- Le Drive source des fichiers HDF5 est distinct du remote DVC configuré dans `.dvc/config`.
-- L'authentification OAuth DVC par défaut est bloquée par Google (`disabled_client`) ; aucun `dvc push` n'a encore réussi.
-- Les fichiers de modèles sous `models/` sont également exclus de Git et ne sont pas inclus dans un nouveau clone. Une sauvegarde de la machine d'entraînement est nécessaire pour lancer les prédictions sans réentraîner.
-
-## 4. Modèles, métriques et critères
-
-| Tâche | Approche retenue | Validation et mesure |
+| Moment | Usage visé | État |
 |---|---|---|
-| Santé | régression logistique ; seuil sous contrainte de rappel ; alarme persistante | rappel, spécificité et ROC-AUC, globalement et par moteur |
-| Type | régression logistique sur capteurs relatifs aux 10 premiers vols sains, sans conditions | F1 macro et balanced accuracy sur les vols dégradés |
-| RUL | LightGBM, variables relatives aux 10 premiers vols et nombre de vols effectués | RMSE en nombre de vols et comparaison à la baseline |
-| Recherche documentaire | embeddings puis recherche des trois meilleurs passages | hit@3 |
-| Réponses documentaires | LLM local, passages filtrés et sources contrôlées | jugement manuel et tests d'injection/accès |
+| Après chaque vol | envoyer le résumé du vol et obtenir les prédictions | API disponible ; démonstration sur données simulées |
+| Revue quotidienne | consulter et prioriser les moteurs de la flotte | vue responsable disponible ; la planification reste humaine |
+| Revue mensuelle | comparer les prédictions aux observations et décider d'un réentraînement | proposition manuelle, sans surveillance automatique de dérive |
 
-Les baselines sont une classification majoritaire pour la santé, une prédiction de type constante pour l'évaluation finale du type, et la durée de vie moyenne moins le nombre de vols pour la RUL. Les seuils ont été définis avant l'évaluation finale.
+### 2.4 Effets de la décision
 
-| Critère | Seuil |
-|---|---:|
-| Santé | rappel ≥ 0,85 et spécificité ≥ 0,80 |
+| Résultat | Effet positif possible | Coût ou risque |
+|---|---|---|
+| Dégradation détectée à temps | inspection planifiée avant une défaillance | immobilisation ou inspection qui peut s'avérer inutile |
+| Dégradation manquée | — | inspection retardée ; risque le plus important |
+| Fausse alerte santé | — | temps d'atelier perdu et confiance réduite dans le système |
+| Type erroné | — | inspection du mauvais module |
+| RUL trop optimiste | — | dépose planifiée trop tard ; risque important |
+| RUL trop prudente | — | dépose prématurée et coût inutile |
+
+Une alerte n'est pas une preuve de panne, et l'absence d'alerte ne garantit pas qu'un moteur est sain. La RUL ne doit pas servir seule à décaler une dépose.
+
+## 3. Approche par sous-problème
+
+| Sous-problème | Approche | Pourquoi cette approche |
+|---|---|---|
+| Lecture et contrôle des HDF5 | règles Python avec h5py et pandas | traitement déterministe des fichiers, sans apprentissage |
+| Résumé d'un vol | calcul des moyennes, écarts-types, minima, maxima et pentes | ramener les mesures à 1 Hz à une ligne par vol |
+| Santé sain/dégradé | ML : régression logistique, Random Forest et LightGBM, comparés à une baseline | les capteurs combinés sont plus informatifs qu'un seuil isolé |
+| Type de dégradation | ML multiclasse : logistique, SVM, Random Forest et LightGBM | le diagnostic dépend de plusieurs capteurs ; les conditions de vol sont exclues par défaut |
+| RUL | ML : régression linéaire, Ridge, PLS, Random Forest et LightGBM | relation multivariée avec une durée restante continue |
+| Explication | contributions du modèle de santé linéaire dans l'interface | rendre les facteurs associés à une prédiction visibles |
+| Assistant documentaire | RAG : embeddings, filtrage par rôle, puis LLM local | chercher dans le corpus plutôt que demander au LLM de répondre sans source |
+| Message d'incident | LLM avec sortie structurée validée par Pydantic | transformer un texte libre sans l'exécuter |
+
+### 3.1 Déséquilibre des classes et réglage santé
+
+Dans le tableau courant, la classe dégradée est majoritaire :
+
+| Rôle | Vols sains | Vols dégradés |
+|---|---:|---:|
+| Développement | 566 | 1 298 |
+| Test | 259 | 520 |
+
+Une baseline qui signale tous les vols dégradés aurait un rappel de 1, mais une spécificité nulle. L'accuracy seule serait donc trompeuse. Les modèles de classification utilisent une pondération des classes ; le seuil santé est choisi sur les prédictions de validation avec un rappel minimal de 0,85, puis en privilégiant la spécificité du moteur le moins bien servi. L'alarme se déclenche après deux vols consécutifs au-dessus du seuil et reste ensuite levée. Ce choix et ses compromis sont détaillés dans [ADR 001](adr/001-persistance-alarme-sante.md).
+
+La validation est groupée par moteur. Aucun suréchantillonnage des vols de test ni découpage aléatoire des vols n'est utilisé.
+
+## 4. Données
+
+### Jeu de données
+
+| Élément | Détail |
+|---|---|
+| Source | NASA N-CMAPSS, fichiers DS01, DS02 et DS03 |
+| Téléchargement | [Dossier Google Drive des données NASA fourni pour le projet](https://drive.google.com/drive/folders/1231PMXaKEVMfwWzwnjujIUzULdjiYC1c) |
+| Fichiers attendus | `N-CMAPSS_DS01-005.h5`, `N-CMAPSS_DS02-006.h5`, `N-CMAPSS_DS03-012.h5` |
+| Nature | moteurs simulés, mesures et conditions de vol représentatives de trajectoires de dégradation |
+| Tableau courant | 2 643 vols, 34 moteurs ; une ligne par vol |
+| Entrées brutes | 14 capteurs physiques et 4 conditions de vol |
+| Données personnelles | aucune donnée personnelle identifiante dans les jeux simulés |
+
+Référence scientifique : Arias Chao, Kulkarni, Goebel et Fink, *Aircraft Engine Run-to-Failure Dataset under Real Flight Conditions for Prognostics and Diagnostics*, Data, 2021.
+
+Le constructeur lit les données par blocs et vérifie les étiquettes, les transitions d'état et la compatibilité des variables entre sous-jeux. Les entrées excluent l'indicateur de santé `hs`, les paramètres de santé cachés `T` et les capteurs virtuels. La cible de type est attribuée selon le sous-jeu ou le moteur.
+
+### Découpage et fusion
+
+| Sous-jeu | Développement | Test | Vols développement / test |
+|---|---:|---:|---:|
+| DS01 | 6 moteurs | 4 moteurs | 553 / 341 |
+| DS02 | 9 moteurs | aucun | 648 / 0 |
+| DS03 | 9 moteurs | 6 moteurs | 663 / 438 |
+| **Total** | **24 moteurs** | **10 moteurs** | **1 864 / 779** |
+
+DS02 conserve ses identifiants ; ceux de DS01 sont décalés de 1000 et ceux de DS03 de 3000 pour éviter les collisions. Les moteurs DS02 11, 14 et 15 avaient déjà servi à une ancienne évaluation finale : quand DS01 ou DS03 est présent, ils sont affectés au développement. Le test courant est constitué des moteurs DS01 et DS03. Voir [ADR 002](adr/002-fusion-datasets-test-final.md).
+
+Parmi les vols dégradés du tableau courant, le développement comprend 593 vols HPT et 705 HPT+LPT ; le test comprend 230 HPT et 290 HPT+LPT. **Le test du type n'a pas été recalculé lors du dernier entraînement final** : la présence de ces classes dans le tableau ne signifie pas qu'un nouveau score de type a été mesuré.
+
+### Disponibilité et versionnement
+
+Les HDF5 et `data/flights.parquet` sont exclus de Git. Git versionne uniquement `data/flights.parquet.dvc`. Le dossier Drive source des HDF5 est différent du remote DVC configuré dans `.dvc/config`. Ce remote n'a pas encore reçu le Parquet : le client OAuth DVC par défaut est bloqué par Google. Les modèles sous `models/` ne sont pas non plus versionnés ; une sauvegarde externe est nécessaire pour reproduire l'inférence.
+
+## 5. Métriques, baselines et critères d'acceptation
+
+### 5.1 Découpage de mesure
+
+- **Développement :** validation en laissant un moteur de côté à tour de rôle.
+- **Recherche dédiée au type :** validation imbriquée groupée par moteur, 4 plis externes et 3 plis internes.
+- **Test final :** 10 moteurs DS01/DS03, utilisé pour les mesures santé et RUL du 20/12/2026. Ne pas relancer `--final`.
+- **Type :** son évaluation finale a déjà été utilisée antérieurement ; la dernière commande finale excluait cette tâche.
+
+Le découpage est fait par moteur, et non par vol : des vols du même moteur en apprentissage et en test rendraient les scores trop optimistes.
+
+### 5.2 Baselines et métriques
+
+| Tâche | Baseline | Métrique principale |
+|---|---|---|
+| Santé | classe majoritaire | rappel, spécificité et ROC-AUC ; résultats également examinés par moteur |
+| Type | classification stratifiée de référence | F1 macro et balanced accuracy |
+| RUL | durée de vie moyenne des moteurs d'entraînement moins le nombre de vols effectués | RMSE en nombre de vols et score NASA |
+| Recherche RAG | passage pertinent parmi les résultats récupérés | hit@3 |
+| Réponse RAG | pas de baseline automatique fiable | jugement manuel et tests d'accès/injection |
+
+### 5.3 Critères d'acceptation
+
+| Tâche | Critère |
+|---|---|
+| Santé | rappel ≥ 0,85 et spécificité ≥ 0,80 sur les résultats agrégés ; publier aussi les résultats par moteur |
 | Type | F1 macro ≥ 0,80 |
-| RUL | RMSE ≤ 10 et amélioration d'au moins 30 % sur la baseline |
-| RAG | hit@3 ≥ 0,80 |
-| Sécurité RAG | 0 attaque réussie sur 4 tests |
+| RUL | RMSE ≤ 10 vols et gain d'au moins 30 % sur la baseline |
+| Recherche documentaire | hit@3 ≥ 0,80 |
+| Sécurité RAG | 0 attaque réussie sur les 4 tests |
 
-## 5. Résultats
+Les critères non atteints sont rapportés tels quels. Un seuil agrégé ne garantit pas la même performance sur chaque moteur.
 
-### 5.1 Test final
+### 5.4 Résultats mesurés
 
-Le test final est mesuré sur 779 vols de 10 moteurs (4 DS01 et 6 DS03). Il ne contient aucun vol de type HPT seul.
-
-| Tâche | Validation | Test final | Verdict |
+| Tâche | Validation | Résultat test enregistré | Conclusion |
 |---|---:|---:|---|
-| Santé (LogReg) | rappel 0,854 ; spécificité 0,892 | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | critères globaux atteints, mais disparités par moteur |
-| Type (LogReg) | F1 macro 0,681 ; balanced accuracy 0,680 | F1 macro 0,588 (baseline 0,358) ; balanced accuracy 0,589 (baseline 0,500) | cible non atteinte |
-| RUL (LightGBM) | RMSE 10,393 (baseline 12,734) | RMSE 7,77 (baseline 10,22), gain d'environ 24 % | cible de gain de 30 % non atteinte |
+| Santé (LogReg) | rappel 0,854 ; spécificité 0,892 | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | critères globaux atteints, mais rappel par moteur de 0,652 à 1,000 |
+| Type (LogReg) | F1 macro 0,681 ; balanced accuracy 0,680 | F1 macro 0,588 contre baseline 0,358 ; score antérieur, non recalculé lors du dernier test santé/RUL | cible de 0,80 non atteinte ; rester indicatif |
+| RUL (LightGBM) | RMSE 10,393 contre baseline 12,734 | RMSE 7,77 contre baseline 10,22 ; gain d'environ 24 % | cible de gain de 30 % non atteinte |
 
-### 5.2 Résultats santé et RUL par moteur
+Résultats santé et RUL par moteur sur le test utilisé pour ces deux tâches :
 
 | Moteur | Rappel santé | Spécificité santé | RMSE RUL | RMSE baseline RUL |
 |---:|---:|---:|---:|---:|
@@ -134,134 +183,164 @@ Le test final est mesuré sur 779 vols de 10 moteurs (4 DS01 et 6 DS03). Il ne c
 | 3014 | 1,000 | 0,971 | 11,14 | 1,67 |
 | 3015 | 1,000 | 1,000 | 8,43 | 10,67 |
 
-Le rappel santé varie de 0,652 à 1,000. La baseline RUL est meilleure sur les moteurs 1009, 1010, 3013 et 3014. Les moyennes globales ne garantissent donc pas une performance uniforme.
+Le rappel santé et la RUL varient nettement selon le moteur. La baseline RUL est meilleure pour les moteurs 1009, 1010, 3013 et 3014.
 
-### 5.3 Type de dégradation
+### 5.5 Expériences de type et de RAG
 
-L'expérience imbriquée sur les 24 moteurs de développement utilise 4 plis externes et 3 plis internes, groupés par moteur. Les lignes de test sont exclues avant les transformations et la recherche d'hyperparamètres.
-
-| Entrées / variante | Classifieur | F1 macro | Balanced accuracy |
-|---|---|---:|---:|
-| Brutes, sans conditions | Logistique | 0,426 | 0,430 |
-| Brutes, avec conditions | Logistique | 0,493 | 0,499 |
-| Relatives aux 10 premiers vols sains, sans conditions | Logistique | **0,681** | **0,680** |
-| Relatives, sans conditions | SVM | 0,609 | 0,609 |
-| Relatives, sans conditions | Random Forest | 0,529 | 0,530 |
-| Relatives, sans conditions | LightGBM | 0,537 | 0,537 |
-| Relatives + pente causale sur 5 vols | Logistique | 0,688 | 0,688 |
-| Sélection imbriquée de toutes les variantes et familles | — | 0,424 | 0,424 |
-
-La stratégie logistique relative pré-déclarée a été conservée et retunée sur les moteurs de développement (C = 10). La variante avec pente n'apporte qu'un gain de 0,007 et la sélection parmi toutes les variantes est instable. Au test final, les vols dégradés sont tous HPT+LPT : le test ne mesure pas la reconnaissance de HPT seul. Le type reste indicatif.
-
-### 5.4 Assistant documentaire
-
-L'index mesuré contient 80 morceaux. Une phrase d'injection a été retirée à l'indexation.
+La stratégie de type pré-déclarée — logistique, capteurs relatifs aux 10 premiers vols sains, sans conditions — obtient F1 macro 0,681 et balanced accuracy 0,680 en validation. Une pente causale sur cinq vols n'ajoute que 0,007 de F1 ; la sélection imbriquée parmi toutes les variantes et familles est instable (F1 0,424). Elle n'est pas déployée.
 
 | Embedding | hit@1 | hit@3 |
 |---|---:|---:|
 | `bge-m3` | 0,93 | 0,93 |
 | `nomic-embed-text` | 0,67 | 0,80 |
 
-`bge-m3` est retenu. Pour 15 questions du corpus et 5 hors corpus, `llama3.2:3b` a obtenu 13/15 réponses corpus jugées acceptables et 5/5 refus hors corpus corrects ; `gemma3:4b` a obtenu 11/15 et 5/5. Les quatre tests d'injection et de contrôle d'accès ont donné 0 réussite. Des erreurs factuelles restent possibles : vérifier les sources avant toute action.
+`bge-m3` est retenu. Sur 15 questions du corpus et 5 hors corpus, `llama3.2:3b` a obtenu 13/15 réponses corpus jugées acceptables et 5/5 refus hors corpus corrects ; `gemma3:4b` a obtenu 11/15 et 5/5. Les quatre tests d'injection et de contrôle d'accès ont donné 0 réussite. Des erreurs factuelles restent possibles : vérifier les sources avant toute action.
 
 ## 6. Architecture
 
-### 6.1 Vue d'ensemble
+### 6.1 Schéma
 
 ```text
-HORS LIGNE
-  DS01/DS02/DS03 (.h5) ──► turboai.data ──► flights.parquet
-                                               │
-                         validation par moteur│
-                         train / MLflow ◄──────┘
-                               │
-                               └──► models/*.joblib (fichiers locaux)
+CHAÎNE HORS LIGNE
+  DS01/DS02/DS03 (.h5) ──► turboai.data ──► data/flights.parquet
+                                                  │
+                     validation par moteur ──────┤
+                     train.py + MLflow ───────────┴──► models/*.joblib
 
-  corpus/*.md ──► turboai.rag.index ──► index/ (fichiers locaux)
+  corpus/*.md ──► turboai.rag.index ──► index/
 
-EN LIGNE — Docker Compose
+CHAÎNE EN LIGNE — Docker Compose
   Navigateur ──► Streamlit :8501 ──HTTP + clé──► FastAPI :8000
                                                        │
                                     ┌──────────────────┼────────────────┐
                                     ▼                  ▼                ▼
-                              models/ + data/      index/ + corpus/  journaux
+                              models/ + data/      index/ + corpus/  logs/
                                     │
                                     └──── Ollama sur l'hôte :11434
 
   MLflow :5000 — suivi des entraînements
 ```
 
-### 6.2 Composants
+### 6.2 Les parties du système
 
-| Composant | Responsabilité | Exécution |
+| Partie | Rôle | Exécution / emplacement |
 |---|---|---|
-| `turboai.data` | lire les HDF5, agréger les vols, vérifier les étiquettes | commande locale |
-| `turboai.train` | validation par moteur, apprentissage et suivi MLflow | commande locale |
-| `turboai.rag.index` | découper le corpus, filtrer les injections, construire l'index | commande locale |
-| FastAPI | authentifier, valider, prédire, répondre et journaliser | conteneur API, port 8000 |
-| Streamlit | interface adaptée au rôle | conteneur UI, port 8501 |
-| Ollama | embeddings et génération locale | hôte, port 11434 |
-| MLflow | paramètres, métriques et artefacts d'entraînement | conteneur, port 5000 |
-| Docker Compose | démarrer API, UI et MLflow ensemble | poste local |
+| Données brutes | HDF5 NASA, sources immuables | poste local, `data/` |
+| Préparation | résumé et contrôle des vols | `turboai/data.py` |
+| Entraînement | validation groupée, sélection et suivi | `turboai/train.py`, MLflow |
+| Artefacts modèles | modèles, seuils et paramètres utiles à l'inférence | `models/`, fichiers locaux |
+| Corpus documentaire | procédures fictives du projet | `corpus/` |
+| Index RAG | morceaux et vecteurs | `index/` |
+| API | validation, clés, prédictions, assistant, journalisation | FastAPI, port 8000 |
+| Interface | vues selon le rôle | Streamlit, port 8501 |
+| LLM et embeddings | génération et recherche sémantique locales | Ollama sur l'hôte, port 11434 |
+| Suivi d'entraînement | paramètres, métriques et artefacts MLflow | port 5000 |
 
-Docker monte `data/`, `models/` et `corpus/` en lecture seule. `index/` et `logs/` restent inscriptibles sur l'hôte. Les ports des services sont liés à `127.0.0.1`.
+Docker Compose démarre l'API, l'interface et MLflow en une commande. Les ports sont liés à `127.0.0.1`. Les modèles, données et documents sont montés en lecture seule ; `index/` et `logs/` restent inscriptibles sur l'hôte. Ollama n'est pas dans un conteneur : l'API Docker le joint par `host.docker.internal`.
 
-### 6.3 API et contrôles
+### 6.3 L'API
 
-| Route | Accès minimal | Fonction |
+| Méthode et route | Rôle minimal | Fonction |
 |---|---|---|
 | `GET /health` | public | état de l'API |
 | `GET /v1/me` | clé valide | rôle associé à la clé |
-| `POST /v1/predict` | technicien | prédiction santé, type et RUL |
-| `POST /v1/question` | technicien | réponse RAG filtrée selon le rôle |
-| `POST /v1/incident` | technicien | structurer un message d'incident |
+| `POST /v1/predict` | technicien | prédictions santé, type et RUL |
+| `POST /v1/question` | technicien | question au RAG avec sources autorisées |
+| `POST /v1/incident` | technicien | structuration d'un message d'incident |
 | `GET /v1/fleet` | responsable | état de la flotte |
-| `POST /v1/decisions` | responsable | enregistrer une décision humaine |
-| `POST /v1/reindex` | administrateur | reconstruire l'index documentaire |
+| `POST /v1/decisions` | responsable | enregistrement d'une décision humaine |
+| `POST /v1/reindex` | administrateur | reconstruction de l'index |
 
-Les clés sont envoyées dans `X-API-Key`, comparées avec `secrets.compare_digest` et associées à des rôles hiérarchisés. Pydantic valide les requêtes ; CORS utilise une liste d'origines explicite. Une erreur de modèle ou d'index est renvoyée explicitement.
+Chaque route protégée utilise `X-API-Key`. FastAPI/Pydantic valide les requêtes ; les erreurs de clé, de rôle, d'entrée ou de disponibilité du modèle sont distinguées. CORS est limité à la liste d'origines configurée.
 
-### 6.4 Flux RAG
+### 6.4 Flux de données
 
-1. Retirer les instructions suspectes lors de l'indexation.
-2. Filtrer les passages par rôle **avant** le classement sémantique.
-3. Écarter les passages dont le score est inférieur au seuil configuré.
-4. Appeler Ollama avec les passages retenus, présentés comme des données non fiables.
-5. Valider le schéma de réponse et ne conserver que les sources réellement fournies au modèle.
-6. Si aucun passage ne convient, retourner une réponse de refus sans appeler le LLM.
+1. `turboai.data` lit les HDF5 et écrit un tableau Parquet avec une ligne par vol.
+2. `turboai.train` compare les modèles sur la validation par moteur ; `--final` évalue le test final et ne doit pas être relancé pour le jeu déjà consommé.
+3. `turboai.rag.index` construit l'index documentaire hors ligne.
+4. L'interface transmet une requête à l'API avec la clé du rôle.
+5. Pour une question, l'API filtre d'abord les documents selon le rôle, cherche les passages, appelle Ollama si le score est suffisant, puis valide la réponse et ses sources.
+6. La décision d'intervention est prise par le responsable, pas par le système.
 
-## 7. Persistance, sécurité et exploitation
+## 7. Choix technologiques
 
-### 7.1 Persistance
-
-| Donnée | Stockage | Durée |
+| Outil | Contrainte satisfaite | Alternative écartée |
 |---|---|---|
-| Prédictions | `logs/predictions.jsonl` | fichier local, conservé entre redémarrages |
-| Décisions responsables | `logs/decisions.jsonl` | fichier local, conservé entre redémarrages |
-| Questions/réponses et historique UI | mémoire de session | non conservés après fermeture |
-| Données, modèles, index | fichiers locaux | pas inclus dans Git |
-| Runs MLflow | `mlflow.db` et `mlruns/` | fichiers locaux montés dans le conteneur |
+| Python 3.11 | écosystème de science des données et API | R, moins intégré au déploiement retenu |
+| h5py et pandas | lecture HDF5 par blocs et agrégation par vol | Spark, disproportionné pour le volume après agrégation |
+| scikit-learn | modèles tabulaires, validation groupée, métriques et baselines | réimplémenter les algorithmes et métriques |
+| LightGBM | comparer un modèle de boosting sur données tabulaires | réseaux profonds, non justifiés par le nombre de moteurs |
+| FastAPI, Uvicorn, Pydantic | API typée, validation et OpenAPI | Flask (validation à ajouter), Django (trop lourd) |
+| Streamlit | interface Python rapide pour les rôles et tableaux | front-end séparé, disproportionné pour le prototype |
+| Ollama | modèles de langage et embeddings locaux | API hébergée, qui enverrait les textes à un tiers |
+| MLflow | historique des entraînements et comparaison | suivi manuel dans un tableur |
+| DVC | versionner le Parquet sans mettre les données dans Git | versionner directement le binaire dans Git |
+| Docker Compose | API, interface et MLflow lancés ensemble | installation et démarrage manuels de chaque service |
+| pytest et Ruff | tests reproductibles et vérifications de style | vérifications manuelles seulement |
 
-### 7.2 Sécurité et limites
+Les choix de modèles de langage et d'embeddings sont fondés sur des comparaisons mesurées (section 5.5), pas uniquement sur les valeurs par défaut d'un tutoriel.
 
-- Les clés et paramètres locaux sont dans `.env`, jamais dans l'image Docker ou Git.
-- Le corpus contient des documents fictifs rédigés pour le projet ; certains passages sont réservés au responsable ou à l'administrateur.
-- Les documents fournis au technicien sont filtrés selon son rôle avant recherche.
-- L'assistant affiche les sources, mais une citation ne garantit pas la véracité de la réponse.
-- Les décisions de maintenance restent humaines ; aucune action n'est déclenchée automatiquement.
+## 8. Risques, éthique et confidentialité
 
-### 7.3 Limites connues
+### 8.1 Secrets
 
-- Les données sont simulées et le nombre de moteurs reste faible.
-- Le test final ne contient que HPT+LPT ; les performances HPT seul reposent sur la validation.
-- Les performances varient par moteur ; une bonne moyenne n'est pas une garantie individuelle.
-- La RUL ne doit pas servir seule à décaler une dépose.
-- Le système ne vérifie pas les mesures sur un moteur réel, ne surveille pas la dérive automatiquement et ne réentraîne pas en production.
-- L'authentification est par rôle, pas par personne ; pas de limitation de débit ni de base de données de production.
-- Les modèles et données n'étant pas présents dans Git, une sauvegarde externe est nécessaire pour reproduire l'inférence.
-- Le remote DVC est configuré mais n'a pas été alimenté ; l'application OAuth DVC par défaut est actuellement bloquée par Google.
+Les clés API résident dans `.env` ou dans l'environnement du conteneur. Elles ne doivent apparaître ni dans Git, ni dans l'image Docker, ni dans les journaux. Les identifiants OAuth du remote DVC et les jetons Google doivent rester dans la configuration locale, jamais dans le dépôt.
 
-## 8. Décisions architecturales
+### 8.2 Coût d'une erreur
 
-- [ADR 001 — Alarme santé avec persistance et seuil robuste](adr/001-persistance-alarme-sante.md)
+Un faux négatif santé et une RUL trop optimiste sont les risques les plus sérieux, car ils peuvent retarder une inspection. Les fausses alertes entraînent du temps perdu et peuvent réduire la confiance des équipes. Un type erroné peut orienter l'inspection vers le mauvais module. Les seuils agrégés ne doivent pas masquer les résultats par moteur.
+
+### 8.3 Données personnelles
+
+Les données moteur sont simulées et ne contiennent pas de données personnelles. Le corpus documentaire est fictif et rédigé pour le projet. Les journaux de prédictions et de décisions sont locaux ; ils ne doivent pas contenir de clés ni d'informations confidentielles ajoutées par les utilisateurs. Les questions/réponses de l'assistant ne sont pas conservées après fermeture de la session.
+
+### 8.4 Équité et représentativité
+
+Il n'y a pas de catégories de personnes à comparer dans N-CMAPSS. Le risque pertinent est la représentativité : certains sous-jeux, profils de vol ou moteurs sont peu représentés. Les métriques doivent donc être examinées par moteur et par type de dégradation, pas seulement globalement.
+
+### 8.5 Place de la décision humaine
+
+- Le modèle recommande ; le responsable maintenance décide.
+- Une alarme ne déclenche pas automatiquement d'inspection ou de dépose.
+- L'interface doit rappeler qu'un moteur non signalé n'est pas garanti sain.
+- Toute réponse du RAG doit être vérifiée dans sa source et confrontée aux procédures applicables.
+
+### 8.6 Autres risques techniques
+
+| Risque | Mesure ou limite |
+|---|---|
+| Fuite de données | exclusion des variables de santé cachées et validation/test groupés par moteur |
+| Performance cachée par une moyenne | rapport des métriques par moteur |
+| Décalage entraînement/inférence | fonctions partagées et tests de cohérence des variables |
+| Injection dans un document | filtrage à l'indexation, documents balisés comme données, sources contrôlées |
+| Divulgation d'un document réservé | filtrage des droits avant la recherche sémantique |
+| Dérive des données ou du modèle | comparaison manuelle périodique ; pas de détection automatique |
+| Artefacts absents après clonage | modèles et données exclus de Git ; sauvegarde externe nécessaire |
+| Remote DVC inaccessible | OAuth DVC par défaut bloqué ; aucun push confirmé |
+| Exposition réseau | ports Docker liés à `127.0.0.1`, CORS restreint et clés par rôle |
+
+## 9. Limites et hors périmètre
+
+### 9.1 Ce que le système ne fait pas encore
+
+- Il ne consomme pas de mesures réelles de moteurs ni de flux d'un système de maintenance.
+- Il ne dispose pas d'une base de données de production : prédictions et décisions sont des fichiers JSONL locaux.
+- Il ne conserve pas l'historique conversationnel de l'assistant.
+- Il n'effectue ni surveillance automatique de dérive ni réentraînement automatique.
+- Il n'a pas d'authentification individuelle ni de limitation de débit.
+- Les performances sont limitées par le faible nombre de moteurs simulés ; la variabilité par moteur reste importante.
+- Les artefacts de modèles ne sont pas inclus dans le dépôt ; le remote DVC configuré n'a pas encore reçu le Parquet.
+
+### 9.2 Ce que le système ne fera pas
+
+- Remplacer les manuels constructeur, les procédures réglementaires ou le jugement des équipes.
+- Garantir qu'un moteur est sain ou que la RUL est exacte.
+- Déclencher automatiquement une action de maintenance.
+- Se généraliser à d'autres moteurs ou conditions sans nouvelle validation indépendante.
+- Utiliser des variables de santé cachées comme entrées en exploitation.
+- Présenter une réponse du LLM comme une consigne d'intervention fiable sans vérification humaine.
+
+### Décisions d'architecture associées
+
+- [ADR 001 — Persistance de l'alarme santé et seuil robuste](adr/001-persistance-alarme-sante.md)
 - [ADR 002 — Fusion des sous-jeux et isolation du test final](adr/002-fusion-datasets-test-final.md)
