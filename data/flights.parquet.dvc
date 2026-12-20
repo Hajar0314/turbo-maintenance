@@ -1,0 +1,5 @@
+outs:
+- md5: a6c9567d2cfca11ee2d3fbc8d2ab46b8
+  size: 1810721
+  hash: md5
+  path: flights.parquet
