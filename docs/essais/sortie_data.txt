@@ -1,0 +1,12 @@
+648 vols écrits dans /mnt/c/Users/PC/Desktop/turbo-maintenance/data/flights.parquet
+mode  HPT  HPT+LPT  sain
+unit                    
+2      59        0    16
+5      73        0    16
+10     66        0    16
+11      0       41    18
+14      0       41    35
+15      0       44    23
+16      0       48    15
+18      0       55    16
+20      0       50    16

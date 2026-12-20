@@ -1,0 +1,19 @@
+Réglages : variables relatives=10 (tâches : rul), moyenne mobile=non, nombre de vols ajouté pour : rul
+446 vols de développement, 90 variables
+
+=== rul : un moteur laissé de côté à tour de rôle ===
+            rmse  rmse_degraded  nasa_score
+baseline  10.545         10.492     637.445
+linear     7.153          7.145     378.749
+ridge     11.398         11.273     761.593
+rf         9.712          9.338     575.095
+lgbm       9.247          8.496     532.935
+--- rul par moteur (RMSE) ---
+      baseline  linear   ridge      rf    lgbm
+unit                                          
+2        0.795   2.787   6.853   4.816   4.685
+5       16.345   9.314  15.985  13.993  12.951
+10       8.820   0.959   8.836   8.011   7.846
+16      13.600   5.233  13.214  12.953  11.394
+18       4.000   9.456   8.307   5.471   6.777
+20      10.000   9.822  11.918   8.650   8.768

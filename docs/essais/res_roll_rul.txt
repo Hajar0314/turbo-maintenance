@@ -1,0 +1,58 @@
+Réglages : variables relatives=non, moyenne mobile=3, nombre de vols ajouté pour : rul
+446 vols de développement, 90 variables
+
+=== health : un moteur laissé de côté à tour de rôle ===
+          roc_auc  pr_auc  recall  specificity  balanced_accuracy  precision     f1  threshold
+baseline    0.500   0.787   1.000        0.000              0.500      0.787  0.881      0.500
+logreg      0.847   0.959   0.852        0.526              0.689      0.869  0.860      0.345
+rf          0.675   0.898   0.855        0.263              0.559      0.811  0.832      0.510
+lgbm        0.759   0.931   0.852        0.337              0.594      0.826  0.839      0.647
+--- health par moteur (ROC-AUC) ---
+      baseline  logreg     rf   lgbm
+unit                                
+2          0.5   0.860  0.682  0.716
+5          0.5   0.801  0.660  0.746
+10         0.5   0.935  0.652  0.753
+16         0.5   0.860  0.779  0.854
+18         0.5   0.889  0.536  0.753
+20         0.5   0.857  0.779  0.781
+
+=== type : un moteur laissé de côté à tour de rôle ===
+          f1_macro
+baseline     0.424
+logreg       0.596
+rf           0.379
+lgbm         0.396
+--- type par moteur (part de vols au bon type) ---
+      baseline  logreg     rf   lgbm
+unit                                
+2        0.542   0.695  0.407  0.441
+5        0.466   0.671  0.479  0.507
+10       0.485   0.606  0.500  0.439
+16       0.375   0.396  0.292  0.229
+18       0.327   0.764  0.436  0.509
+20       0.360   0.420  0.140  0.220
+--- type par moteur, vote sur ses 10 premiers vols dégradés (1 = bon type) ---
+    baseline  logreg  rf  lgbm
+2          1       1   1     1
+5          1       1   0     1
+10         1       1   0     0
+16         0       1   0     0
+18         0       1   0     0
+20         0       0   0     0
+
+=== rul : un moteur laissé de côté à tour de rôle ===
+            rmse  rmse_degraded  nasa_score
+baseline  10.545         10.492     637.445
+linear    11.558         11.305     877.572
+rf         9.278          8.921     531.339
+lgbm       9.248          8.793     541.653
+--- rul par moteur (RMSE) ---
+      baseline  linear      rf    lgbm
+unit                                  
+2        0.795   9.195   3.999   5.262
+5       16.345  13.413  13.469  12.401
+10       8.820   9.374   7.403   7.594
+16      13.600  13.114  12.400  12.106
+18       4.000   7.094   5.598   6.351
+20      10.000  15.382   8.389   9.177

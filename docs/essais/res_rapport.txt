@@ -1,0 +1,21 @@
+=== Santé, au seuil enregistré avec le modèle ===
+ moteur  vols_sains  vols_degrades  rappel  specificite  roc_auc  fausses_alertes  dont_5_vols_avant_le_debut
+     11          18             41   0.951        0.667    0.969                6                           3
+     14          35             41   1.000        0.114    0.905               31                           5
+     15          23             44   1.000        0.217    0.981               18                           5
+
+=== Type de dégradation (tous les moteurs de test sont HPT+LPT) ===
+ moteur  vols_degrades  part_bien_classes
+     11             41              0.366
+     14             41              0.805
+     15             44              0.455
+
+=== Durée restante (baseline : 74.3 vols de vie moyenne - vols effectués) ===
+moteur  rmse_modele  biais_modele  rmse_baseline  biais_baseline
+    11        16.25         16.25          15.33           15.33
+    14         2.36         -1.20           1.65           -1.64
+    15        14.94         14.93           7.33            7.33
+  tous        12.38          9.25           9.36            6.30
+
+Analyse a posteriori (ne sert à choisir aucun réglage) : avec un seuil réglé sur le test pour un rappel de 0,85,
+spécificité 0.697, précision 0.824, ROC-AUC 0.898
