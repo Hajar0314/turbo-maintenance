@@ -177,9 +177,11 @@ Après avoir reconstruit le tableau, enregistrer sa nouvelle version et son poin
 
     dvc add data/flights.parquet
     git add data/flights.parquet.dvc
+    dvc push
 
 Le MD5 du pointeur `.dvc` correspond au `data_md5` des runs MLflow entraînés sur cette version du tableau.
-Le cache DVC est local pour le moment : aucun stockage distant n'est configuré, donc `dvc push` ne peut pas encore synchroniser les données vers une autre machine.
+Le stockage distant DVC est le dossier Google Drive configuré dans `.dvc/config`. Après avoir cloné le dépôt, récupérer le tableau avec `dvc pull`.
+La première connexion à Google Drive peut demander une autorisation dans le navigateur ; les jetons d'accès restent dans le cache local et ne sont pas commités.
 Le modèle du test final est enregistré avec le run.
 
 ## Surveillance
