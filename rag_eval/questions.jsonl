@@ -1,0 +1,15 @@
+{"question": "Que faire en premier après une alerte de dégradation ?", "source": "procedure_inspection_apres_alerte.md"}
+{"question": "Quels signes indiquent une dégradation de la turbine haute pression ?", "source": "degradation_hpt.md"}
+{"question": "Comment reconnaître une dégradation de la turbine basse pression ?", "source": "degradation_lpt.md"}
+{"question": "Que signifie le capteur T48 ?", "source": "lexique_capteurs.md"}
+{"question": "Que mesure le capteur Wf ?", "source": "lexique_capteurs.md"}
+{"question": "Pourquoi comparer deux vols à conditions de vol égales ?", "source": "conditions_de_vol.md"}
+{"question": "La durée restante estimée est-elle une garantie ?", "source": "interpretation_rul.md"}
+{"question": "À partir de quelle durée restante faut-il planifier la dépose ?", "source": "regles_de_decision.md"}
+{"question": "Quelles précautions de sécurité avant d'intervenir sur un moteur ?", "source": "securite_atelier.md"}
+{"question": "Qui décide de déposer un moteur ?", "source": "roles_et_responsabilites.md"}
+{"question": "Comment réaliser une boroscopie ?", "source": "boroscopie_procedure.md"}
+{"question": "Que faire si l'alerte semble être une fausse alerte ?", "source": "faux_positifs.md"}
+{"question": "À quelle fréquence compare-t-on les prévisions aux observations ?", "source": "suivi_mensuel.md"}
+{"question": "Que faire quand les deux turbines sont dégradées en même temps ?", "source": "degradation_hpt_lpt.md"}
+{"question": "Quel est le rôle de l'administrateur ?", "source": "roles_et_responsabilites.md"}
