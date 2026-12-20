@@ -44,3 +44,22 @@ def test_reindex_uses_a_long_timeout():
     result = TurboaiClient(api_key="admin", http=HTTP()).reindex()
 
     assert result == {"morceaux": 80, "phrases_retirees": 1}
+
+
+def test_question_uses_a_long_timeout():
+    class Response:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"reponse": "ok", "sources": []}
+
+    class HTTP:
+        def request(self, method, path, **kwargs):
+            assert (method, path) == ("POST", "/v1/question")
+            assert kwargs["timeout"] == 360
+            return Response()
+
+    result = TurboaiClient(api_key="technicien", http=HTTP()).question("Question de test")
+
+    assert result == {"reponse": "ok", "sources": []}

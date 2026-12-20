@@ -1,6 +1,8 @@
 """Client Python de l'API TurboAI (utilisé par l'interface Streamlit)."""
 import httpx
 
+RAG_REQUEST_TIMEOUT = 360
+
 
 class APIError(Exception):
     def __init__(self, code: int, detail: str):
@@ -44,7 +46,7 @@ class TurboaiClient:
                           json={"unit": unit, "cycle": cycle, "decision": decision, "comment": comment})
 
     def question(self, question: str) -> dict:
-        return self._call("POST", "/v1/question", json={"question": question})
+        return self._call("POST", "/v1/question", json={"question": question}, timeout=RAG_REQUEST_TIMEOUT)
 
     def incident(self, message: str) -> dict:
         return self._call("POST", "/v1/incident", json={"message": message})
