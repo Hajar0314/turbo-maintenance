@@ -170,11 +170,15 @@ Ollama tourne sur le PC : si l'API répond 502 depuis le conteneur, voir la sect
 
     python -m turboai.train --track
     python -m turboai.train --final --track
-    dvc status
 
 L'interface MLflow démarre avec Docker ; ouvrir http://localhost:5000, expérience `turboai`. Chaque run garde ses paramètres, ses métriques et le `data_md5`
 du tableau des vols. DVC suit les données avec le pointeur `data/flights.parquet.dvc` ; le parquet et les fichiers HDF5 restent exclus de GitHub.
-Pour enregistrer une nouvelle version du tableau : `dvc add data/flights.parquet`. Le MD5 du pointeur `.dvc` correspond au `data_md5` des runs MLflow entraînés sur cette version du tableau.
+Après avoir reconstruit le tableau, enregistrer sa nouvelle version et son pointeur Git :
+
+    dvc add data/flights.parquet
+    git add data/flights.parquet.dvc
+
+Le MD5 du pointeur `.dvc` correspond au `data_md5` des runs MLflow entraînés sur cette version du tableau.
 Le cache DVC est local pour le moment : aucun stockage distant n'est configuré, donc `dvc push` ne peut pas encore synchroniser les données vers une autre machine.
 Le modèle du test final est enregistré avec le run.
 
