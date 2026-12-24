@@ -18,5 +18,8 @@ Données simulées ; rappel santé de 0,652 à 1,000 selon le moteur ; décision
 ## Coût
 Calcul : à compléter (durées d'entraînement et de réponse). LLM local, sans coût par appel.
 
+## Mesures RAG
+`python -m turboai.rag.mesures` a été tenté le 24/12/2026, mais Ollama a refusé la connexion lors de la génération des embeddings. Les mesures comparatives des tailles de morceaux et des attaques n'ont donc pas été produites dans cette exécution; aucun résultat nouveau n'est inféré. Voir les ADR 009 et 010. Les jugements humains des réponses restent à relire par l'équipe.
+
 ## Déploiement
 Adresse : à compléter. La clé de démonstration est transmise à part.
