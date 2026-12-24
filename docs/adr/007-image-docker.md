@@ -14,4 +14,4 @@ Modèle dans l'image : déploiement plus simple, mais une image à reconstruire 
 
 ## Conséquences
 Il faut transmettre les modèles séparément.
-Vérification : image `turboai:1.0.0` construite localement; les services Compose ont démarré sains et `/health`, `/stats`, `/v1/explain` ont répondu. Aucun secret ni modèle n'est incorporé à l'image.
+Vérification : l'image locale `turboai:1.0.0` a démarré avec Compose; `/health`, `/stats` et `/v1/explain` ont répondu. La publication GHCR de `v1.0` a ensuite réussi; après déplacement du tag final, `docker pull` a vérifié l'image `v1.0` au digest `sha256:12c7db1bc6fc2ce5facf952a8bbcc0ec01291f998328d0b4fbdd41fccf47c68c`. La CI du tag final est verte. Aucun secret ni modèle n'est incorporé à l'image.

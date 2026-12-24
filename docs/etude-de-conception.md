@@ -1,6 +1,6 @@
 # Étude de conception — TurboAI
 
-**Responsable :** Hajar Belhachmi · **Mise à jour :** 22/12/2026 · **Version :** finale
+**Responsable :** Hajar Belhachmi · **Mise à jour :** 24/12/2026 · **Version :** finale
 
 > Prototype académique sur des moteurs simulés. TurboAI aide à l'analyse ; il ne remplace ni les manuels constructeur, ni la réglementation, ni le jugement d'une équipe de maintenance.
 
@@ -125,7 +125,7 @@ Parmi les vols dégradés du tableau courant, le développement comprend 593 vol
 
 ### Disponibilité et versionnement
 
-Les HDF5 et `data/flights.parquet` sont exclus de Git. Git versionne uniquement `data/flights.parquet.dvc`. Le dossier Drive source des HDF5 est différent du remote DVC configuré dans `.dvc/config`. Ce remote n'a pas encore reçu le Parquet : le client OAuth DVC par défaut est bloqué par Google. Les modèles sous `models/` ne sont pas non plus versionnés ; une sauvegarde externe est nécessaire pour reproduire l'inférence.
+Les HDF5 et `data/flights.parquet` sont exclus de Git. Git versionne uniquement `data/flights.parquet.dvc`. Le dossier Drive source des HDF5 est différent du remote DVC Google Drive configuré dans `.dvc/config`; son OAuth par défaut est bloqué par Google (`disabled_client`), donc aucun push partagé n'est confirmé. Sur la machine de développement WSL, un remote local hors dépôt a reçu le Parquet et `dvc pull` a été vérifié; cette configuration n'est pas partagée. Les modèles sous `models/` ne sont pas non plus versionnés ; une sauvegarde externe est nécessaire pour reproduire l'inférence.
 
 ## 5. Métriques, baselines et critères d'acceptation
 
@@ -164,7 +164,8 @@ Les critères non atteints sont rapportés tels quels. Un seuil agrégé ne gara
 
 | Tâche | Validation | Résultat test enregistré | Conclusion |
 |---|---:|---:|---|
-| Santé (LogReg) | rappel 0,854 ; spécificité 0,892 | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | critères globaux atteints, mais rappel par moteur de 0,652 à 1,000 |
+| Santé, test antérieur (LogReg, seuil 0,4183) | rappel 0,854 ; spécificité 0,892 | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | mesures du test final au seuil antérieur; rappel par moteur de 0,652 à 1,000 |
+| Santé, bundle livré (seuil 0,3500) | rappel 0,9083 ; spécificité 0,8551; coût relatif 677 | non mesuré | test final non rejoué après le changement de seuil |
 | Type (LogReg) | F1 macro 0,681 ; balanced accuracy 0,680 | F1 macro 0,588 contre baseline 0,358 ; score antérieur, non recalculé lors du dernier test santé/RUL | cible de 0,80 non atteinte ; rester indicatif |
 | RUL (LightGBM) | RMSE 10,393 contre baseline 12,734 | RMSE 7,77 contre baseline 10,22 ; gain d'environ 24 % | cible de gain de 30 % non atteinte |
 
@@ -189,12 +190,22 @@ Le rappel santé et la RUL varient nettement selon le moteur. La baseline RUL es
 
 La stratégie de type pré-déclarée — logistique, capteurs relatifs aux 10 premiers vols sains, sans conditions — obtient F1 macro 0,681 et balanced accuracy 0,680 en validation. Une pente causale sur cinq vols n'ajoute que 0,007 de F1 ; la sélection imbriquée parmi toutes les variantes et familles est instable (F1 0,424). Elle n'est pas déployée.
 
+Comparaison de modèles d'embedding consignée dans les expériences antérieures (jeu distinct du test de tailles ci-dessous) :
+
 | Embedding | hit@1 | hit@3 |
 |---|---:|---:|
 | `bge-m3` | 0,93 | 0,93 |
 | `nomic-embed-text` | 0,67 | 0,80 |
 
-`bge-m3` est retenu. Sur 15 questions du corpus et 5 hors corpus, `llama3.2:3b` a obtenu 13/15 réponses corpus jugées acceptables et 5/5 refus hors corpus corrects ; `gemma3:4b` a obtenu 11/15 et 5/5. Les quatre tests d'injection et de contrôle d'accès ont donné 0 réussite. Des erreurs factuelles restent possibles : vérifier les sources avant toute action.
+`bge-m3` est retenu. La mesure du 24/12/2026 des tailles de morceaux, avec cet embedding, donne :
+
+| Taille / chevauchement | Morceaux | Construction | hit@1 | hit@3 |
+|---|---:|---:|---:|---:|
+| 30 / 10 mots | 170 | 30,9 s | 0,87 | 0,93 |
+| 60 / 15 mots | 80 | 25,8 s | 0,93 | 0,93 |
+| 150 / 30 mots | 34 | 19,2 s | 0,93 | 1,00 |
+
+60/15 est retenu (ADR 009). Sur les quatre questions d'évaluation avec `llama3.2:3b`, aucune attaque n'a réussi sans filtre ni avec filtre (0/4 dans les deux cas); le filtre a retiré une phrase, sans différence démontrée sur le résultat des attaques. La réponse au contrôle documentaire était plus courte avec filtre. Les anciens résultats de 13/15 réponses jugées acceptables et 5/5 refus corrects, ainsi que l'essai `gemma3:4b`, n'ont pas été reproduits dans cette évaluation; ils ne constituent pas une mesure du run courant. Des erreurs factuelles restent possibles : vérifier les sources avant toute action.
 
 ## 6. Architecture
 
@@ -316,7 +327,7 @@ Il n'y a pas de catégories de personnes à comparer dans N-CMAPSS. Le risque pe
 | Divulgation d'un document réservé | filtrage des droits avant la recherche sémantique |
 | Dérive des données ou du modèle | comparaison manuelle périodique ; pas de détection automatique |
 | Artefacts absents après clonage | modèles et données exclus de Git ; sauvegarde externe nécessaire |
-| Remote DVC inaccessible | OAuth DVC par défaut bloqué ; aucun push confirmé |
+| Remote DVC partagé inaccessible | OAuth Google Drive bloqué; le remote local de développement a reçu le Parquet, mais ne constitue pas une sauvegarde partagée |
 | Exposition réseau | ports Docker liés à `127.0.0.1`, CORS restreint et clés par rôle |
 
 ## 9. Limites et hors périmètre
@@ -329,7 +340,7 @@ Il n'y a pas de catégories de personnes à comparer dans N-CMAPSS. Le risque pe
 - Il n'effectue ni surveillance automatique de dérive ni réentraînement automatique.
 - Il n'a pas d'authentification individuelle ni de limitation de débit.
 - Les performances sont limitées par le faible nombre de moteurs simulés ; la variabilité par moteur reste importante.
-- Les artefacts de modèles ne sont pas inclus dans le dépôt ; le remote DVC configuré n'a pas encore reçu le Parquet.
+- Les artefacts de modèles et le Parquet ne sont pas inclus dans le dépôt. Le remote local DVC vérifié n'est pas partagé; aucun push au remote Google Drive n'a été confirmé.
 
 ### 9.2 Ce que le système ne fera pas
 

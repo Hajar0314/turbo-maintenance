@@ -18,6 +18,7 @@ La santé est une tâche sensible aux faux négatifs, mais une alerte permanente
 5. Pour un moteur sans historique, appliquer le seuil simple : la persistance ne peut pas être calculée.
 
 L'implémentation est dans `turboai.evaluate` (`choose_threshold_robust`, `persistent_alarm`, `health_per_engine`) et dans le pipeline API.
+Le seuil livré a ensuite été recalculé par le critère de coût de l'ADR 003 : il vaut 0.3500. Les résultats du test final ci-dessous ont été mesurés auparavant avec 0.4183 et ne caractérisent pas le seuil livré.
 
 ## Vérification
 

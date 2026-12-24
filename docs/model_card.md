@@ -1,6 +1,8 @@
 # Fiche du modèle TurboAI
 
-Version : 1.0.0
+Version applicative : 1.0.0
+
+Tag de livraison : `v1.0` (commit `aa514df`)
 
 ## Usage prévu
 Aider à repérer la dégradation d'un turboréacteur à partir d'un résumé de vol. La décision reste humaine.
@@ -17,6 +19,7 @@ Seuil livré dans `models/health.joblib` : 0.3500 (voir ADR 003).
 Alarme après deux vols consécutifs au-dessus du seuil, puis maintenue.
 Sur la validation « un moteur laissé de côté » (développement seulement), le seuil donne un rappel de 0.9083, une spécificité de 0.8551, 82 vols sains faussement alertés, 119 vols dégradés sans alarme et un coût relatif de 677.
 Le seuil 0.1000 est rejeté : sa spécificité de validation est 0.1519, sous le minimum de 0.80.
+Les fichiers de modèles ne sont pas inclus dans Git ni dans l'image GHCR; ils doivent être fournis séparément depuis une sauvegarde de confiance.
 
 ## Résultats du test final (779 vols), mesurés avec l'ancien seuil 0.4183 (ADR 001)
 | Tâche | Résultat | Référence |

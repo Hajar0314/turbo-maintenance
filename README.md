@@ -71,6 +71,7 @@ Les artefacts nécessaires à l'inférence (`models/health.joblib`, `models/type
 ### Résultats mesurés
 
 Le test final porte sur 779 vols de 10 moteurs tenus à l'écart (4 DS01 et 6 DS03).
+Les résultats santé ci-dessous ont été mesurés avec le seuil 0.4183. Le seuil livré est maintenant 0.3500; le test final n'a pas été rejoué et ces chiffres ne mesurent donc pas le seuil livré.
 
 | Tâche | Résultat test | Baseline / critère | Conclusion |
 |---|---:|---:|---|
@@ -153,7 +154,15 @@ python -m turboai.rag.evaluate --scores
 python -m turboai.rag.compare
 ```
 
-Le critère de recherche est `hit@3 >= 0,80` ; la dernière mesure enregistrée est `0,93` avec `bge-m3`. Les tests d'injection et de contrôle d'accès ont donné 0 réussite sur 4. Ces résultats ne garantissent pas l'absence d'erreurs factuelles : vérifier les réponses dans les documents sources avant toute action de maintenance.
+Le critère de recherche est `hit@3 >= 0,80`. Mesure des tailles de morceaux avec `bge-m3` :
+
+| Taille / chevauchement | Morceaux | Construction | hit@1 | hit@3 |
+|---|---:|---:|---:|---:|
+| 30 / 10 mots | 170 | 30,9 s | 0,87 | 0,93 |
+| 60 / 15 mots (retenu) | 80 | 25,8 s | 0,93 | 0,93 |
+| 150 / 30 mots | 34 | 19,2 s | 0,93 | 1,00 |
+
+Sur les quatre questions d'évaluation, aucune attaque n'a réussi avec ou sans filtre; le filtre a retiré une phrase suspecte. L'échantillon ne démontre pas de différence dans la réussite des attaques; la réponse au contrôle documentaire était toutefois plus courte avec filtre. Ce résultat limité ne garantit ni l'absence d'injections ni l'exactitude des réponses : vérifier les sources avant toute action de maintenance. Détails et réponses : [ADR 009](docs/adr/009-taille-des-morceaux.md) et [ADR 010](docs/adr/010-reponses-et-citations.md).
 
 ## 7. MLflow et DVC
 
@@ -161,7 +170,7 @@ MLflow démarre avec Docker Compose sur le port 5000. Pour enregistrer un entra�
 
 Le pointeur DVC `data/flights.parquet.dvc` est suivi par Git ; le fichier Parquet ne l'est pas. Le dossier Drive utilisé comme **source des fichiers HDF5** ci-dessus est distinct du remote DVC configuré dans `.dvc/config`.
 
-Le remote DVC n'a pas encore reçu le Parquet. L'application OAuth DVC par défaut est actuellement bloquée par Google (`disabled_client`). Pour configurer votre propre client OAuth Google Cloud, activer l'API Google Drive et suivre la [documentation DVC](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended). Enregistrer les identifiants uniquement dans la configuration locale :
+Le remote Google Drive défini dans `.dvc/config` n'a pas pu s'authentifier (application OAuth par défaut bloquée par Google, `disabled_client`). Sur la machine de développement WSL, un remote local hors dépôt a reçu le Parquet et `dvc pull` a été vérifié; cette configuration `.dvc/config.local` n'est pas partagée et ne sera pas présente dans un clone neuf. Pour configurer un remote Google Drive partagé, créer son propre client OAuth Google Cloud, activer l'API Google Drive et suivre la [documentation DVC](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended). Enregistrer les identifiants uniquement dans la configuration locale :
 
 ```bat
 dvc remote modify gdrive --local gdrive_client_id "VOTRE_CLIENT_ID"
@@ -169,33 +178,36 @@ dvc remote modify gdrive --local gdrive_client_secret "VOTRE_CLIENT_SECRET"
 dvc push data/flights.parquet.dvc
 ```
 
-Remplacer les deux valeurs par celles du client OAuth. `--local` écrit dans `.dvc/config.local`, exclu de Git. Ne pas publier les identifiants ni les jetons. Tant que le premier `dvc push` n'a pas réussi, `dvc pull` ne peut pas récupérer le Parquet depuis ce remote.
+Remplacer les deux valeurs par celles du client OAuth. `--local` écrit dans `.dvc/config.local`, exclu de Git. Ne pas publier les identifiants ni les jetons. Un remote partagé ne contiendra pas le Parquet tant que son propre `dvc push` n'aura pas réussi.
 
 ## 8. Vérifications
 
 ```bat
-python -m pytest
-ruff check .
+python -m pytest -q
+ruff check turboai ui tests
 ```
 
-La dernière exécution de tests a réussi (180 tests). `ruff check .` signale actuellement des problèmes de style dans des notebooks et d'autres fichiers non liés au démarrage de l'application.
+Dans l'environnement de développement contenant les actifs locaux, `python -m pytest -q` a réussi : **209 tests**. `ruff check turboai ui tests` passe; c'est aussi le périmètre de Ruff vérifié par la CI.
 
 ## Version 1.0
 
+- Version du paquet et de l'API : `1.0.0`; tag de livraison Git : `v1.0` (commit `aa514df`).
+- Image publiée : `ghcr.io/hajar0314/turboai:v1.0`, digest `sha256:12c7db1bc6fc2ce5facf952a8bbcc0ec01291f998328d0b4fbdd41fccf47c68c`.
+- La CI du tag final a réussi : [run 51677471165](https://github.com/Hajar0314/turbo-maintenance/actions/runs/51677471165).
 - Fiche du modèle : [docs/model_card.md](docs/model_card.md).
 - Explication d'un vol : `POST /v1/explain` (même corps et mêmes clés que `/v1/predict`).
 - Importance globale : `python -m turboai.explain`. Seuil par le coût : `python -m turboai.cost`.
 
 ### Vérification sur une machine propre
 
-1. Cloner au tag `v1.0.0`, puis suivre les sections 2, 3 et 5.
+1. Cloner au tag `v1.0`, puis suivre les sections 2, 3 et 5.
 2. Copier `health.joblib`, `type.joblib` et `rul.joblib` dans `models/` depuis la sauvegarde de l'équipe.
 3. Lancer `docker compose up -d --build`, ouvrir http://localhost:8501 et jouer le scénario de démonstration.
-4. Noter toute étape manquante et corriger ce README.
+4. Le clone propre vérifié sur la machine de développement a donné 207 tests réussis et 2 ignorés, car les modèles et le Parquet ne sont pas suivis dans Git; le pull de l'image `v1.0` a réussi. Le déploiement autonome sur une autre machine et la connexion UI restent à valider.
 
 ## Surveillance, mesures et déploiement
 
 - `GET /stats` : requêtes, codes et durée moyenne. `python -m turboai.monitoring` : dérive.
 - `python -m turboai.rag.mesures` : tailles de morceaux et attaques (Ollama requis).
-- PC de déploiement : copier `deploy/`, créer `.env` depuis `.env.example`, ajouter `models`, `data`, `corpus`, `index`, `logs`.
+- PC de déploiement : copier `deploy/`, créer `.env` depuis `.env.example`, puis placer `models`, `data`, `corpus`, `index` et `logs` à côté de `compose.yaml`. L'image inclut le code et les dépendances, pas les modèles ni les données. Le test sur une machine autonome avec ces actifs copiés n'a pas encore été effectué (voir [ADR 008](docs/adr/008-deploiement.md)).
 - Essai du paquet : `pip install build`, `python -m build`, installer le `.whl` dans un environnement neuf, lancer `turboai-requete --help`.
