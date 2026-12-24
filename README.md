@@ -71,7 +71,7 @@ Les artefacts nécessaires à l'inférence (`models/health.joblib`, `models/type
 ### Résultats mesurés
 
 Le test final porte sur 779 vols de 10 moteurs tenus à l'écart (4 DS01 et 6 DS03).
-Les résultats santé ci-dessous ont été mesurés avec le seuil 0.4183. Le seuil livré est maintenant 0.3500; le test final n'a pas été rejoué et ces chiffres ne mesurent donc pas le seuil livré.
+Les résultats santé ci-dessous ont été mesurés avec le seuil 0.4183. Le seuil livré est 0.35 (ADR 003), choisi sur la validation avec rappel ≥ 0,85 et spécificité ≥ 0,80; le test final n'a pas été rejoué et ces chiffres ne mesurent donc pas le seuil livré.
 
 | Tâche | Résultat test | Baseline / critère | Conclusion |
 |---|---:|---:|---|
@@ -168,17 +168,7 @@ Sur les quatre questions d'évaluation, aucune attaque n'a réussi avec ou sans 
 
 MLflow démarre avec Docker Compose sur le port 5000. Pour enregistrer un entraînement effectué depuis le terminal, ajouter `--track` à la commande et vérifier l'expérience `turboai`.
 
-Le pointeur DVC `data/flights.parquet.dvc` est suivi par Git ; le fichier Parquet ne l'est pas. Le dossier Drive utilisé comme **source des fichiers HDF5** ci-dessus est distinct du remote DVC configuré dans `.dvc/config`.
-
-Le remote Google Drive défini dans `.dvc/config` n'a pas pu s'authentifier (application OAuth par défaut bloquée par Google, `disabled_client`). Sur la machine de développement WSL, un remote local hors dépôt a reçu le Parquet et `dvc pull` a été vérifié; cette configuration `.dvc/config.local` n'est pas partagée et ne sera pas présente dans un clone neuf. Pour configurer un remote Google Drive partagé, créer son propre client OAuth Google Cloud, activer l'API Google Drive et suivre la [documentation DVC](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended). Enregistrer les identifiants uniquement dans la configuration locale :
-
-```bat
-dvc remote modify gdrive --local gdrive_client_id "VOTRE_CLIENT_ID"
-dvc remote modify gdrive --local gdrive_client_secret "VOTRE_CLIENT_SECRET"
-dvc push data/flights.parquet.dvc
-```
-
-Remplacer les deux valeurs par celles du client OAuth. `--local` écrit dans `.dvc/config.local`, exclu de Git. Ne pas publier les identifiants ni les jetons. Un remote partagé ne contiendra pas le Parquet tant que son propre `dvc push` n'aura pas réussi.
+Le pointeur DVC `data/flights.parquet.dvc` est suivi par Git ; le fichier Parquet ne l'est pas. Le remote `partage` pointe vers le dossier Drive `G:\Mon Drive\turboai-dvc` (monté dans WSL sous `/mnt/g/Mon Drive/turboai-dvc`). Le push explicite du pointeur puis un `dvc pull` depuis un clone temporaire ont été vérifiés sur la même machine; l'empreinte du Parquet correspond. **L'accès depuis une autre machine n'a pas été testé.** La configuration `partage` est enregistrée dans `.dvc/config.local`, exclu de Git, et doit être recréée localement sur chaque poste. À noter : `dvc status -c -r partage` a répondu qu'aucune donnée ni pipeline n'était suivi, bien que le push et le pull explicites du fichier `.dvc` aient réussi; voir le [rapport](docs/rapport.md) pour le détail.
 
 ## 8. Vérifications
 

@@ -125,7 +125,7 @@ Parmi les vols dégradés du tableau courant, le développement comprend 593 vol
 
 ### Disponibilité et versionnement
 
-Les HDF5 et `data/flights.parquet` sont exclus de Git. Git versionne uniquement `data/flights.parquet.dvc`. Le dossier Drive source des HDF5 est différent du remote DVC Google Drive configuré dans `.dvc/config`; son OAuth par défaut est bloqué par Google (`disabled_client`), donc aucun push partagé n'est confirmé. Sur la machine de développement WSL, un remote local hors dépôt a reçu le Parquet et `dvc pull` a été vérifié; cette configuration n'est pas partagée. Les modèles sous `models/` ne sont pas non plus versionnés ; une sauvegarde externe est nécessaire pour reproduire l'inférence.
+Les HDF5 et `data/flights.parquet` sont exclus de Git. Git versionne uniquement `data/flights.parquet.dvc`. Le remote DVC `partage` pointe vers le dossier Drive `G:\Mon Drive\turboai-dvc`, monté dans WSL sous `/mnt/g/Mon Drive/turboai-dvc`. Un push explicite du pointeur et un `dvc pull` depuis un clone temporaire ont été vérifiés sur la même machine; l'empreinte du Parquet correspond. L'accès depuis une autre machine n'a pas été testé. Le nom et le chemin du remote sont dans `.dvc/config.local`, exclu de Git, et doivent être configurés localement sur chaque poste. `dvc status -c -r partage` a signalé qu'aucune donnée ni pipeline n'était suivi malgré le succès du push/pull explicite; voir le [rapport](rapport.md). Les modèles sous `models/` ne sont pas non plus versionnés ; une sauvegarde externe est nécessaire pour reproduire l'inférence.
 
 ## 5. Métriques, baselines et critères d'acceptation
 
@@ -165,7 +165,7 @@ Les critères non atteints sont rapportés tels quels. Un seuil agrégé ne gara
 | Tâche | Validation | Résultat test enregistré | Conclusion |
 |---|---:|---:|---|
 | Santé, test antérieur (LogReg, seuil 0,4183) | rappel 0,854 ; spécificité 0,892 | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | mesures du test final au seuil antérieur; rappel par moteur de 0,652 à 1,000 |
-| Santé, bundle livré (seuil 0,3500) | rappel 0,9083 ; spécificité 0,8551; coût relatif 677 | non mesuré | test final non rejoué après le changement de seuil |
+| Santé, bundle livré (seuil 0,35, ADR 003) | rappel 0,9083 ; spécificité 0,8551; coût relatif 677 | non mesuré | test final non rejoué après le changement de seuil |
 | Type (LogReg) | F1 macro 0,681 ; balanced accuracy 0,680 | F1 macro 0,588 contre baseline 0,358 ; score antérieur, non recalculé lors du dernier test santé/RUL | cible de 0,80 non atteinte ; rester indicatif |
 | RUL (LightGBM) | RMSE 10,393 contre baseline 12,734 | RMSE 7,77 contre baseline 10,22 ; gain d'environ 24 % | cible de gain de 30 % non atteinte |
 
@@ -327,7 +327,7 @@ Il n'y a pas de catégories de personnes à comparer dans N-CMAPSS. Le risque pe
 | Divulgation d'un document réservé | filtrage des droits avant la recherche sémantique |
 | Dérive des données ou du modèle | comparaison manuelle périodique ; pas de détection automatique |
 | Artefacts absents après clonage | modèles et données exclus de Git ; sauvegarde externe nécessaire |
-| Remote DVC partagé inaccessible | OAuth Google Drive bloqué; le remote local de développement a reçu le Parquet, mais ne constitue pas une sauvegarde partagée |
+| Remote DVC pas validé sur un autre poste | Le remote `partage` a passé un push/pull depuis la machine de développement; la configuration locale n'est pas partagée et l'accès distant depuis une autre machine reste à tester |
 | Exposition réseau | ports Docker liés à `127.0.0.1`, CORS restreint et clés par rôle |
 
 ## 9. Limites et hors périmètre
@@ -340,7 +340,7 @@ Il n'y a pas de catégories de personnes à comparer dans N-CMAPSS. Le risque pe
 - Il n'effectue ni surveillance automatique de dérive ni réentraînement automatique.
 - Il n'a pas d'authentification individuelle ni de limitation de débit.
 - Les performances sont limitées par le faible nombre de moteurs simulés ; la variabilité par moteur reste importante.
-- Les artefacts de modèles et le Parquet ne sont pas inclus dans le dépôt. Le remote local DVC vérifié n'est pas partagé; aucun push au remote Google Drive n'a été confirmé.
+- Les artefacts de modèles et le Parquet ne sont pas inclus dans le dépôt. Le remote DVC `partage` a été vérifié uniquement sur la même machine; sa configuration doit être reproduite localement et son accès depuis une autre machine reste à valider.
 
 ### 9.2 Ce que le système ne fera pas
 
