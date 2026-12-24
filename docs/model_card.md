@@ -13,17 +13,18 @@ Ne pas l'utiliser sur des moteurs réels : les données sont simulées (NASA N-C
 Santé (dégradé ou non), type de dégradation et durée de vie restante (RUL).
 
 ## Seuil d'alerte
-Seuil utilisé : à compléter après `python -m turboai.cost` (voir ADR 001 et ADR 003).
+Seuil du bundle local : 0.1000, choisi par coût sur la validation « un moteur laissé de côté » (développement seulement; voir ADR 003). L'ancien seuil était 0.4183.
 Alarme après deux vols consécutifs au-dessus du seuil, puis maintenue.
+Au nouveau seuil, la validation donne un rappel de 1.0000, une spécificité de 0.1519 et 24 moteurs avec fausse alerte (coût relatif 24.0). Ces mesures ne sont pas celles du test final.
 
-## Résultats du test final (779 vols), mesurés avec le seuil de l'ADR 001
+## Résultats du test final (779 vols), mesurés avec l'ancien seuil 0.4183 (ADR 001)
 | Tâche | Résultat | Référence |
 |---|---|---|
 | Santé | rappel 0,856 ; spécificité 0,969 ; ROC-AUC 0,952 | rappel par moteur de 0,652 à 1,000 |
 | Type | F1 macro 0,588 | baseline 0,358 ; cible 0,80 non atteinte |
 | RUL | RMSE 7,77 | baseline 10,22 ; cible de 30 % d'amélioration non atteinte |
 
-Si le seuil change, le rappel et la spécificité ci-dessus ne sont plus ceux du modèle livré.
+Le test final n'a pas été rejoué après le changement de seuil. Le rappel et la spécificité ci-dessus correspondent à l'ancien seuil et ne décrivent pas les performances au seuil 0.1000.
 
 ## Limites
 - Un moteur non signalé n'est pas garanti sain.
