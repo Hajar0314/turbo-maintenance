@@ -1,6 +1,6 @@
 # ADR 009 : taille des morceaux
 
-- **Statut :** proposé
+- **Statut :** accepté
 - **Date :** 24/12/2026
 
 ## Contexte
@@ -15,10 +15,10 @@ L'index de production reste à 60 mots avec chevauchement 15. Mesure reproduite 
 | 60 | 15 | 80 | 25.8 | 0.93 | 0.93 |
 | 150 | 30 | 34 | 19.2 | 0.93 | 1.00 |
 
-150/30 obtient le meilleur hit@3 et la construction la plus courte; 60/15 conserve le même hit@1. La décision reste proposée jusqu'à la relecture des résultats de réponse de l'ADR 010; ces durées ne mesurent ni la latence des réponses ni leur qualité.
+150/30 obtient hit@3 1,00 contre 0,93 pour 60/15; les deux tailles ont hit@1 0,93. 60/15 est retenu pour la livraison. Ces durées ne mesurent ni la latence des réponses ni leur qualité.
 
 ## Alternatives écartées
-30/10 : hit@1 plus bas (0.87). 150/30 : hit@3 supérieur (1.00), mais morceaux plus longs; le choix final est en attente de relecture des réponses.
+30/10 : hit@1 plus bas (0,87). 150/30 : hit@3 supérieur (1,00 contre 0,93), mais morceaux plus longs; 60/15 est retenu.
 
 ## Conséquences
-Des morceaux plus longs réduisent le nombre de morceaux et le temps mesuré de construction; l'effet sur la longueur des réponses et leur qualité doit encore être jugé par l'équipe.
+Des morceaux plus longs réduisent le nombre de morceaux et le temps mesuré de construction; 60/15 reste le choix livré.
