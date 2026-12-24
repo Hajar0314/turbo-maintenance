@@ -1,4 +1,4 @@
-# Rapport TurboAI 1.0.0
+# Rapport TurboAI — livraison v1.0 (version applicative 1.0.0)
 
 ## Architecture et décisions
 Schéma : [étude de conception](etude-de-conception.md), section 6. Décisions : [liste des ADR](adr/README.md).
@@ -31,6 +31,8 @@ Le remote Google Drive n'a pas pu s'authentifier (aucun code OAuth reçu dans ce
 ## Déploiement
 Vérification locale : `docker compose up -d --build` a construit `turboai:1.0.0`; API, interface et MLflow étaient sains. `/health` et `/stats` ont répondu 200, `/v1/explain` a répondu 200 avec les modèles chargés, et l'interface Streamlit a servi sa page de connexion. Le wheel `turboai-1.0.0-py3-none-any.whl` a été construit, installé dans un venv neuf et `turboai-requete --help` a réussi.
 
-Le tag Git `v1.0` est poussé et sa CI de tests/build est verte, mais l'étape GHCR a échoué sur `docker push` (`error from registry: denied` lors de la publication du manifeste). `docker manifest inspect` confirme qu'aucun manifeste distant `v1.0` n'est disponible; `v1.0.1` n'a donc pas été publié. À faire côté GitHub : vérifier que le package `ghcr.io/hajar0314/turboai` est lié à ce dépôt et que GitHub Actions a le droit d'écrire dans ce package, puis relancer la publication.
+La publication GHCR de l'ancien tag `v1.0` (commit `c16f25b`) a réussi après relance du job échoué du run `51660316312`. Le tag `v1.0.1`, absent avant l'opération, a été créé sur `578864f`; son run CI `51674258454` a terminé avec succès, publication incluse. Avant le déplacement final prévu de `v1.0`, `docker pull` a confirmé deux digests distincts : `v1.0` `sha256:e46568632b65ee91813228f4957b926b7c7a946f0c09753d0cf6db20733939cc`; `v1.0.1` `sha256:c7f8aa8b0d18b5437b1143f51f48c6d8c14753bbb6c5d314d13e7e20d2ca9847`.
 
-Essai local de `deploy/compose.yaml` : alias locaux `v1.0.1` puis `v1.0` (même image locale `turboai:1.0.0`) atteints sains en 3,06 s puis 4,87 s. L'API a annoncé `1.0.0` dans les deux cas; ce résultat ne remplace pas un test de retour arrière avec deux images publiées distinctes. Le `.env` temporaire contenait des clés factices générées, a été supprimé après l'essai et n'a pas été commité.
+Avec `deploy/compose.yaml`, les deux images ont répondu 200 sur `/health` (`model_loaded=true`) et `/v1/explain`; l'interface Streamlit a répondu 200 et affiché l'écran de connexion. L'authentification et le tableau de bord après connexion n'ont pas été vérifiés. L'API a annoncé la version applicative `1.0.0` avec les deux images; les digests établissent qu'il s'agissait d'images différentes. Le retour de `v1.0.1` à `v1.0` a pris 5,96 s jusqu'au premier `/health` sain avec modèle chargé.
+
+Pour cet essai, un `.env` temporaire à clés aléatoires et des liens temporaires vers les actifs du dépôt ont été créés localement, puis supprimés après l'arrêt des conteneurs. Rien de cela n'a été commité. Le déploiement depuis un dossier autonome sur une autre machine, avec les actifs copiés, reste à valider; l'ADR 008 demeure proposé.

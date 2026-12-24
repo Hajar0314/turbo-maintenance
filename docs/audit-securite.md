@@ -12,6 +12,8 @@ Périmètre : lecture du code et de la configuration, vérification ciblée de l
 | Dépendances | Partiellement maîtrisé | `requirements-docker.txt` fixe les versions de l'image; les dépendances de développement de `pyproject.toml` ont des bornes minimales. Aucun audit CVE/SBOM n'a été exécuté. |
 | Modèles | Risque résiduel documenté | `joblib` peut exécuter du code à la lecture : ne charger que les modèles de confiance. Volumes de modèles en lecture seule dans Compose. |
 | Exposition réseau | À traiter avant déploiement | `/health` et `/stats` sont publics; pas de limitation de débit ni de TLS configurés. Restreindre l'accès aux ports publiés et à Ollama (11434) au réseau de confiance. |
-| Disponibilité Ollama | Non vérifiée | L'endpoint local a refusé la connexion pendant les mesures RAG; l'isolation réseau de l'installation n'a pas été vérifiée. |
+| Publication GHCR | Vérifiée pour les tags testés | Publication relancée avec succès pour l'ancien `v1.0` et réussie pour `v1.0.1`; les digests tirés avant le déplacement final de `v1.0` étaient distincts. Cela ne constitue pas un audit de vulnérabilités des images. |
+| Déploiement Compose | Partiellement vérifié | Les deux images ont servi `/health` et `/v1/explain` (200); l'interface a affiché l'écran de connexion (200). Connexion UI non testée; l'essai sur une machine séparée avec actifs copiés reste à faire. |
+| Disponibilité Ollama | Partiellement vérifiée | Ollama Windows était joignable depuis WSL à `172.26.96.1:11434` lors des mesures RAG. La connectivité du conteneur vers `host.docker.internal:11434` et l'isolation réseau d'Ollama n'ont pas été testées dans le déploiement. |
 
 Les conclusions restantes empêchent de considérer l'audit comme une approbation de mise en production.

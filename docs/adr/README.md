@@ -11,7 +11,7 @@ Les ADR consignent les décisions structurantes, leur contexte et leurs compromi
 | [005 : clés et origines](005-securite.md) | proposé | voir le document |
 | [006 : choix des modèles](006-choix-du-modele.md) | proposé | voir le document |
 | [007 : contenu de l'image](007-image-docker.md) | Accepté | Image construite localement; vérifications API et services Compose réussies. |
-| [008 : déploiement et retour arrière](008-deploiement.md) | proposé | voir le document |
+| [008 : déploiement et retour arrière](008-deploiement.md) | proposé | Images GHCR distinctes vérifiées; retour v1.0.1 → v1.0 en 5,96 s. Déploiement autonome sur une autre machine à valider. |
 | [009 : taille des morceaux](009-taille-des-morceaux.md) | Accepté | 60/15 retenu; 150/30 atteint hit@3 1,00 contre 0,93. |
 | [010 : réponses et citations](010-reponses-et-citations.md) | Accepté | 0 attaque réussie sur 4, avec et sans filtre; 1 phrase retirée. |
 
