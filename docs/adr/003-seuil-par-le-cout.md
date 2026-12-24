@@ -7,14 +7,17 @@
 L'ADR 001 choisit le seuil sous un rappel minimal de 0,85, en protégeant le moteur le moins bien servi. Il ne donne pas de prix aux erreurs.
 
 ## Décision
-Coût = moteurs avec fausse alerte × 1 + vols dégradés sans alerte × 5 (coûts relatifs, hypothèses à valider).
-On retient le seuil le moins cher avec un rappel d'au moins 0,85, mesuré sur la validation par moteur (développement seulement).
+Coût = vols sains faussement alertés × 1 + vols dégradés sans alarme × 5 (coûts relatifs, hypothèses à valider).
+On retient le seuil le moins cher avec un rappel d'au moins 0,85 et une spécificité d'au moins 0,80, mesurés sur la validation par moteur (développement seulement).
 La persistance de l'ADR 001 est conservée.
 
-| Option | Seuil | Rappel | Spécificité | Coût |
-|---|---:|---:|---:|---:|
-| Seuil précédent (ADR 001) | 0.4183 | 0.8536 | 0.8922 | 956 |
-| Seuil retenu (validation, développement seulement) | 0.1000 | 1.0000 | 0.1519 | 24 |
+| Option | Seuil | Rappel | Spécificité | Vols sains faussement alertés | Vols dégradés sans alarme | Coût |
+|---|---:|---:|---:|---:|---:|---:|
+| Seuil précédent (ADR 001) | 0.4183 | 0.8536 | 0.8922 | 61 | 190 | 1011 |
+| Candidat retenu par les deux critères | 0.3500 | 0.9083 | 0.8551 | 82 | 119 | 677 |
+| Rejeté : spécificité insuffisante | 0.1000 | 1.0000 | 0.1519 | 480 | 0 | 480 |
+
+Le bundle `models/health.joblib` a été restauré depuis sa sauvegarde : son seuil actuel est 0.4183. Le candidat 0.3500 a été calculé sans `--apply` et n'est pas appliqué.
 
 ## Alternatives écartées
 - **Formule du seuil théorique :** le modèle utilise `class_weight="balanced"`, ses probabilités ne sont pas calibrées.
@@ -22,6 +25,5 @@ La persistance de l'ADR 001 est conservée.
 
 ## Conséquences
 - Les résultats du test final publiés correspondent à l'ancien seuil. Le test n'est pas rejoué.
-- Ce critère ne protège plus explicitement le pire moteur : vérifier les résultats par moteur avant d'accepter.
-- Avec les coûts relatifs choisis, le seuil 0.1000 partage le coût minimal de 24 avec 0.0500; le seuil le plus haut est retenu en cas d'égalité.
-- L'alerte retenue augmente fortement les fausses alertes (24 moteurs en validation) : l'équipe doit valider les coûts et le compromis avant tout usage opérationnel.
+- Ce critère ne protège pas explicitement le pire moteur : vérifier les résultats par moteur avant d'accepter.
+- L'équipe doit valider les coûts relatifs et le compromis entre fausses alertes et retards avant tout usage opérationnel.

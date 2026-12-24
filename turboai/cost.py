@@ -17,9 +17,10 @@ from turboai.evaluate import persistent_alarm
 from turboai.train import cross_validate
 
 # Coûts relatifs : HYPOTHÈSES à valider et à justifier dans l'ADR 003.
-COUT_FAUSSE_ALERTE = 1.0  # par moteur alerté alors qu'il est sain
+COUT_FAUSSE_ALERTE = 1.0  # par vol sain faussement alerté
 COUT_RETARD = 5.0         # par vol dégradé passé sans alerte
 RAPPEL_MIN = 0.85
+SPECIFICITE_MIN = 0.80
 
 
 def tableau_des_couts(res: pd.DataFrame, seuils, k: int = 1, cout_fausse: float = COUT_FAUSSE_ALERTE,
@@ -29,19 +30,20 @@ def tableau_des_couts(res: pd.DataFrame, seuils, k: int = 1, cout_fausse: float 
     lignes = []
     for t in seuils:
         alarme = persistent_alarm(res, t, k)
-        fausses = int(res.loc[~degrade & alarme, "unit"].nunique())
+        fausses = int((~degrade & alarme).sum())
         retard = int((degrade & ~alarme).sum())
         lignes.append({"seuil": float(t),
                        "rappel": float(alarme[degrade].mean()) if degrade.any() else 0.0,
                        "specificite": float(1 - alarme[~degrade].mean()) if (~degrade).any() else 0.0,
-                       "moteurs_fausse_alerte": fausses, "vols_en_retard": retard,
+                       "vols_sains_faussement_alertes": fausses, "vols_en_retard": retard,
                        "cout": fausses * cout_fausse + retard * cout_retard})
     return pd.DataFrame(lignes)
 
 
-def meilleur_seuil(table: pd.DataFrame, rappel_min: float = RAPPEL_MIN):
-    """Le moins cher parmi les seuils au rappel suffisant ; à coût égal, le plus haut. None si aucun ne convient."""
-    admis = table[table["rappel"] >= rappel_min]
+def meilleur_seuil(table: pd.DataFrame, rappel_min: float = RAPPEL_MIN,
+                   specificite_min: float = SPECIFICITE_MIN) -> float | None:
+    """Le moins cher satisfaisant rappel et spécificité minimaux; à coût égal, le plus haut."""
+    admis = table[(table["rappel"] >= rappel_min) & (table["specificite"] >= specificite_min)]
     if admis.empty:
         return None
     return float(admis.sort_values(["cout", "seuil"], ascending=[True, False]).iloc[0]["seuil"])
@@ -86,7 +88,7 @@ def main() -> None:
     print(table.round(4).to_string(index=False))
     choix = meilleur_seuil(table, a.rappel_min)
     if choix is None:
-        raise SystemExit(f"Aucun seuil n'atteint un rappel de {a.rappel_min}.")
+        raise SystemExit(f"Aucun seuil n'atteint un rappel de {a.rappel_min} et une spécificité de {SPECIFICITE_MIN}.")
     print(f"\nSeuil retenu : {choix:.4f}")
     if a.apply:
         print(f"Seuil enregistré. Sauvegarde : {appliquer(path, choix)}. Relancez l'API.")

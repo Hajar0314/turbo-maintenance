@@ -6,7 +6,7 @@ import pytest
 from conftest import H
 
 from turboai import config
-from turboai.cost import RAPPEL_MIN, tableau_des_couts
+from turboai.cost import RAPPEL_MIN, SPECIFICITE_MIN, tableau_des_couts
 from turboai.train import cross_validate
 
 
@@ -48,3 +48,4 @@ def test_qualite_minimale_du_vrai_modele():
     res = cross_validate(dev, "health", [b["name"]], b["features"])[b["name"]]
     table = tableau_des_couts(res, [b["threshold"]], int(b.get("persistence", 1)))
     assert table["rappel"].iloc[0] >= RAPPEL_MIN
+    assert table["specificite"].iloc[0] >= SPECIFICITE_MIN
