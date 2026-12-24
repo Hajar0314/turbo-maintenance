@@ -23,5 +23,8 @@ Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des d
 ## Mesures RAG
 `python -m turboai.rag.mesures` a été tenté le 24/12/2026, mais Ollama a refusé la connexion lors de la génération des embeddings. Les mesures comparatives des tailles de morceaux et des attaques n'ont donc pas été produites dans cette exécution; aucun résultat nouveau n'est inféré. Voir les ADR 009 et 010. Les jugements humains des réponses restent à relire par l'équipe.
 
+## Versionnement DVC
+Le remote Google Drive n'a pas pu s'authentifier (aucun code OAuth reçu dans cet environnement). Le remote local demandé a été configuré hors dépôt dans `.dvc/config.local`, vers `/home/hajar/turboai-dvc-remote`; `dvc push` y a envoyé un fichier, puis `dvc pull data/flights.parquet.dvc` a réussi. L'empreinte vérifiée est `a6c9567d2cfca11ee2d3fbc8d2ab46b8`. Ce remote reste local à cette machine et ne constitue pas une sauvegarde distante partagée.
+
 ## Déploiement
 Adresse : à compléter. La clé de démonstration est transmise à part.
