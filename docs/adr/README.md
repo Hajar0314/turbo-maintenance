@@ -6,7 +6,7 @@ Les ADR consignent les décisions structurantes, leur contexte et leurs compromi
 |---|---|---|
 | [001 — Persistance de l'alarme santé et seuil robuste](001-persistance-alarme-sante.md) | Accepté | Seuil réglé sur la validation par moteur et alarme après deux dépassements consécutifs. |
 | [002 — Fusion des sous-jeux et isolation du test final](002-fusion-datasets-test-final.md) | Accepté | Fusion DS01/DS02/DS03 avec identifiants uniques et test final limité aux moteurs DS01/DS03 jamais utilisés. |
-| [003 — Seuil santé choisi par le coût](003-seuil-par-le-cout.md) | Proposé | Seuil le moins cher sous un rappel minimal de 0,85. |
+| [003 — Seuil santé choisi par le coût](003-seuil-par-le-cout.md) | Accepté | Seuil le moins cher sous rappel ≥ 0,85 et spécificité ≥ 0,80. |
 | [004 : validation des entrées](004-validation.md) | proposé | voir le document |
 | [005 : clés et origines](005-securite.md) | proposé | voir le document |
 | [006 : choix des modèles](006-choix-du-modele.md) | proposé | voir le document |

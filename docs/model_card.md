@@ -13,9 +13,9 @@ Ne pas l'utiliser sur des moteurs réels : les données sont simulées (NASA N-C
 Santé (dégradé ou non), type de dégradation et durée de vie restante (RUL).
 
 ## Seuil d'alerte
-Seuil actuel du bundle local : 0.4183 (restauré depuis la sauvegarde, voir ADR 003).
+Seuil livré dans `models/health.joblib` : 0.3500 (voir ADR 003).
 Alarme après deux vols consécutifs au-dessus du seuil, puis maintenue.
-Le seuil candidat 0.3500 respecte les minima sur la validation « un moteur laissé de côté » (développement seulement) : rappel 0.9083, spécificité 0.8551, 82 vols sains faussement alertés, 119 vols dégradés sans alarme, coût relatif 677. Il n'a pas été appliqué.
+Sur la validation « un moteur laissé de côté » (développement seulement), le seuil donne un rappel de 0.9083, une spécificité de 0.8551, 82 vols sains faussement alertés, 119 vols dégradés sans alarme et un coût relatif de 677.
 Le seuil 0.1000 est rejeté : sa spécificité de validation est 0.1519, sous le minimum de 0.80.
 
 ## Résultats du test final (779 vols), mesurés avec l'ancien seuil 0.4183 (ADR 001)
@@ -25,7 +25,7 @@ Le seuil 0.1000 est rejeté : sa spécificité de validation est 0.1519, sous le
 | Type | F1 macro 0,588 | baseline 0,358 ; cible 0,80 non atteinte |
 | RUL | RMSE 7,77 | baseline 10,22 ; cible de 30 % d'amélioration non atteinte |
 
-Le test final n'a pas été rejoué. Les résultats ci-dessus ont été mesurés au seuil 0.4183; ils ne décrivent pas les performances du candidat 0.3500.
+Le test final n'a pas été rejoué après le changement du seuil livré. Les résultats ci-dessus ont été mesurés au seuil 0.4183; ils ne décrivent pas les performances au seuil 0.3500.
 
 ## Limites
 - Un moteur non signalé n'est pas garanti sain.
