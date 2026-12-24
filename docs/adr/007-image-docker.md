@@ -1,7 +1,7 @@
 # ADR 007 : contenu de l'image
 
-- **Statut :** proposé
-- **Date :** 22/12/2026
+- **Statut :** accepté
+- **Date :** 24/12/2026
 
 ## Contexte
 Le code change moins souvent que les modèles et les données.
@@ -14,3 +14,4 @@ Modèle dans l'image : déploiement plus simple, mais une image à reconstruire 
 
 ## Conséquences
 Il faut transmettre les modèles séparément.
+Vérification : image `turboai:1.0.0` construite localement; les services Compose ont démarré sains et `/health`, `/stats`, `/v1/explain` ont répondu. Aucun secret ni modèle n'est incorporé à l'image.

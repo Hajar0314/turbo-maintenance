@@ -10,7 +10,7 @@ Les ADR consignent les décisions structurantes, leur contexte et leurs compromi
 | [004 : validation des entrées](004-validation.md) | proposé | voir le document |
 | [005 : clés et origines](005-securite.md) | proposé | voir le document |
 | [006 : choix des modèles](006-choix-du-modele.md) | proposé | voir le document |
-| [007 : contenu de l'image](007-image-docker.md) | proposé | voir le document |
+| [007 : contenu de l'image](007-image-docker.md) | Accepté | Image construite localement; vérifications API et services Compose réussies. |
 | [008 : déploiement et retour arrière](008-deploiement.md) | proposé | voir le document |
 | [009 : taille des morceaux](009-taille-des-morceaux.md) | proposé | voir le document |
 | [010 : réponses et citations](010-reponses-et-citations.md) | proposé | voir le document |

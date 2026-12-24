@@ -8,6 +8,7 @@ Un PC sans le code doit pouvoir lancer TurboAI.
 
 ## Décision
 Image publiée sur ghcr.io au tag v*, deploy/compose.yaml, modèles copiés depuis la sauvegarde. Retour arrière : ancien tag dans TURBOAI_IMAGE (essai et durée : à compléter).
+Vérification locale du 24/12/2026 : `docker compose up -d --build` a construit `turboai:1.0.0`; les trois services étaient sains. Le test du retour arrière avec `deploy/compose.yaml` et la durée restent à faire après publication.
 
 ## Alternatives écartées
 Construire sur place : version non garantie.

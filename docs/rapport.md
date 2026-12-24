@@ -18,7 +18,7 @@ Données simulées ; rappel santé de 0,652 à 1,000 selon le moteur ; décision
 ## Coût
 LLM local, sans coût par appel. Mesure chronométrée sur cette machine le 24/12/2026 : `python -m turboai.cost` a pris 3,58 s écoulées (19,99 s CPU utilisateur, parallélisme inclus) pour recalculer la validation santé et le tableau de seuils.
 
-Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des durées d'entraînement : `track_cv` est appelé après `cross_validate` et ne journalise que l'enregistrement du run. Les durées d'entraînement ne sont pas disponibles dans les artefacts actuels; aucune nouvelle mesure d'entraînement, et aucun `--final`, n'a été lancé. Le temps de réponse de l'API/LLM reste à mesurer sur le déploiement; Ollama est injoignable dans cet environnement.
+Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des durées d'entraînement : `track_cv` est appelé après `cross_validate` et ne journalise que l'enregistrement du run. Les durées d'entraînement ne sont pas disponibles dans les artefacts actuels; aucune nouvelle mesure d'entraînement, et aucun `--final`, n'a été lancé. Sur Compose local, dix appels à `/v1/explain` ont répondu 200, avec une moyenne de 5,39 ms et un maximum de 6,31 ms (un seul résumé de vol, sans charge concurrente; ce n'est pas un test de charge). Cela ne mesure pas l'assistant LLM; Ollama est injoignable dans cet environnement.
 
 ## Mesures RAG
 `python -m turboai.rag.mesures` a été tenté le 24/12/2026, mais Ollama a refusé la connexion lors de la génération des embeddings. Les mesures comparatives des tailles de morceaux et des attaques n'ont donc pas été produites dans cette exécution; aucun résultat nouveau n'est inféré. Voir les ADR 009 et 010. Les jugements humains des réponses restent à relire par l'équipe.
@@ -27,4 +27,4 @@ Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des d
 Le remote Google Drive n'a pas pu s'authentifier (aucun code OAuth reçu dans cet environnement). Le remote local demandé a été configuré hors dépôt dans `.dvc/config.local`, vers `/home/hajar/turboai-dvc-remote`; `dvc push` y a envoyé un fichier, puis `dvc pull data/flights.parquet.dvc` a réussi. L'empreinte vérifiée est `a6c9567d2cfca11ee2d3fbc8d2ab46b8`. Ce remote reste local à cette machine et ne constitue pas une sauvegarde distante partagée.
 
 ## Déploiement
-Adresse : à compléter. La clé de démonstration est transmise à part.
+Vérification locale uniquement : `docker compose up -d --build` a construit `turboai:1.0.0`; API, interface et MLflow étaient sains. `/health` et `/stats` ont répondu 200, `/v1/explain` a répondu 200 avec les modèles chargés, et l'interface Streamlit a servi sa page de connexion. Le wheel `turboai-1.0.0-py3-none-any.whl` a été construit, installé dans un venv neuf et `turboai-requete --help` a réussi. Aucune image n'a encore été publiée; le retour arrière est à tester après publication.
