@@ -16,7 +16,9 @@ Schéma : [étude de conception](etude-de-conception.md), section 6. Décisions 
 Données simulées ; rappel santé de 0,652 à 1,000 selon le moteur ; décision humaine. Voir l'[audit](audit-securite.md).
 
 ## Coût
-Calcul : à compléter (durées d'entraînement et de réponse). LLM local, sans coût par appel.
+LLM local, sans coût par appel. Mesure chronométrée sur cette machine le 24/12/2026 : `python -m turboai.cost` a pris 3,58 s écoulées (19,99 s CPU utilisateur, parallélisme inclus) pour recalculer la validation santé et le tableau de seuils.
+
+Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des durées d'entraînement : `track_cv` est appelé après `cross_validate` et ne journalise que l'enregistrement du run. Les durées d'entraînement ne sont pas disponibles dans les artefacts actuels; aucune nouvelle mesure d'entraînement, et aucun `--final`, n'a été lancé. Le temps de réponse de l'API/LLM reste à mesurer sur le déploiement; Ollama est injoignable dans cet environnement.
 
 ## Mesures RAG
 `python -m turboai.rag.mesures` a été tenté le 24/12/2026, mais Ollama a refusé la connexion lors de la génération des embeddings. Les mesures comparatives des tailles de morceaux et des attaques n'ont donc pas été produites dans cette exécution; aucun résultat nouveau n'est inféré. Voir les ADR 009 et 010. Les jugements humains des réponses restent à relire par l'équipe.

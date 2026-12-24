@@ -1,13 +1,17 @@
-# Audit de sécurité (jalon M7), 22/12/2026
+# Audit de sécurité (revue statique), 24/12/2026
 
-| Domaine | État | Preuve ou action |
+Périmètre : lecture du code et de la configuration, vérification ciblée de l'historique Git et tests existants. Ce n'est ni un test d'intrusion ni une analyse exhaustive des dépendances.
+
+| Domaine | État | Preuve, résultat ou action restante |
 |---|---|---|
-| Authentification | OK | `turboai/api/security.py`, `tests/test_api.py` |
-| Autorisation | OK | `require_min`, filtre des documents avant la recherche |
-| Secrets | À vérifier | `.env` ignoré ; lancer `git log -p \| findstr TURBOAI_API_KEY_` |
-| Entrées | OK | Pydantic, texte limité à 500 caractères, plages physiques |
-| Données | À surveiller | données simulées ; le commentaire libre d'une décision est journalisé |
-| Dépendances | À corriger | l'image est figée (`requirements-docker.txt`), pas `requirements.txt` |
-| Modèles | À surveiller | un fichier joblib peut exécuter du code : ne charger que les modèles de l'équipe |
-| Débit | À corriger | aucune limite de requêtes ; `/health` et `/stats` sont publics |
-| Ollama | À vérifier | le port 11434 ne doit pas être joignable depuis le réseau |
+| Authentification | Vérifié par tests | Clés par rôle dans `turboai/api/security.py`; tests d'accès dans `tests/test_api.py`. Les clés de démonstration restent à remplacer au déploiement. |
+| Autorisation | Vérifié par tests | `require_min` protège les routes de rôle; filtrage des documents avant recherche. |
+| Secrets | Vérification ciblée sans secret de production détecté | `.env` et `deploy/.env` ne sont pas dans l'historique parcouru; exemples à valeurs factices. Le workflow contient des clés de test `ci-*`. Ce contrôle des seules références `TURBOAI_API_KEY_*` ne prouve pas l'absence de tout type de secret. |
+| Entrées | Vérifié par tests | Pydantic, limite de texte, clés de variables attendues et bornes physiques larges; tests dans `tests/test_surveillance.py`. |
+| Journaux et données | Risque résiduel | Les prédictions journalisent les caractéristiques du vol; les décisions peuvent contenir un commentaire libre. Données du projet simulées. Restreindre l'accès et la rétention des journaux avant tout usage réel. |
+| Dépendances | Partiellement maîtrisé | `requirements-docker.txt` fixe les versions de l'image; les dépendances de développement de `pyproject.toml` ont des bornes minimales. Aucun audit CVE/SBOM n'a été exécuté. |
+| Modèles | Risque résiduel documenté | `joblib` peut exécuter du code à la lecture : ne charger que les modèles de confiance. Volumes de modèles en lecture seule dans Compose. |
+| Exposition réseau | À traiter avant déploiement | `/health` et `/stats` sont publics; pas de limitation de débit ni de TLS configurés. Restreindre l'accès aux ports publiés et à Ollama (11434) au réseau de confiance. |
+| Disponibilité Ollama | Non vérifiée | L'endpoint local a refusé la connexion pendant les mesures RAG; l'isolation réseau de l'installation n'a pas été vérifiée. |
+
+Les conclusions restantes empêchent de considérer l'audit comme une approbation de mise en production.
