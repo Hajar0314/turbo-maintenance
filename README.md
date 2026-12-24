@@ -179,3 +179,23 @@ ruff check .
 ```
 
 La dernière exécution de tests a réussi (180 tests). `ruff check .` signale actuellement des problèmes de style dans des notebooks et d'autres fichiers non liés au démarrage de l'application.
+
+## Version 1.0
+
+- Fiche du modèle : [docs/model_card.md](docs/model_card.md).
+- Explication d'un vol : `POST /v1/explain` (même corps et mêmes clés que `/v1/predict`).
+- Importance globale : `python -m turboai.explain`. Seuil par le coût : `python -m turboai.cost`.
+
+### Vérification sur une machine propre
+
+1. Cloner au tag `v1.0.0`, puis suivre les sections 2, 3 et 5.
+2. Copier `health.joblib`, `type.joblib` et `rul.joblib` dans `models/` depuis la sauvegarde de l'équipe.
+3. Lancer `docker compose up -d --build`, ouvrir http://localhost:8501 et jouer le scénario de démonstration.
+4. Noter toute étape manquante et corriger ce README.
+
+## Surveillance, mesures et déploiement
+
+- `GET /stats` : requêtes, codes et durée moyenne. `python -m turboai.monitoring` : dérive.
+- `python -m turboai.rag.mesures` : tailles de morceaux et attaques (Ollama requis).
+- PC de déploiement : copier `deploy/`, créer `.env` depuis `.env.example`, ajouter `models`, `data`, `corpus`, `index`, `logs`.
+- Essai du paquet : `pip install build`, `python -m build`, installer le `.whl` dans un environnement neuf, lancer `turboai-requete --help`.

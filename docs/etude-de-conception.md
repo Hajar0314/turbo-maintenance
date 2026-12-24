@@ -1,6 +1,6 @@
 # Étude de conception — TurboAI
 
-**Responsable :** Hajar Belhachmi · **Mise à jour :** 20/12/2026
+**Responsable :** Hajar Belhachmi · **Mise à jour :** 22/12/2026 · **Version :** finale
 
 > Prototype académique sur des moteurs simulés. TurboAI aide à l'analyse ; il ne remplace ni les manuels constructeur, ni la réglementation, ni le jugement d'une équipe de maintenance.
 
