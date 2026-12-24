@@ -16,3 +16,5 @@ mlartifacts/
 .ruff_cache/
 *.egg-info/
 notebooks/cache_*.pkl
+dist/
+build/

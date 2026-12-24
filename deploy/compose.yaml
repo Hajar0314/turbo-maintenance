@@ -1,0 +1,23 @@
+# PC de déploiement : ni Python ni code. Ce fichier, un .env, et les dossiers models, data, corpus, index, logs.
+# Retour arrière : remettre l'ancien tag dans TURBOAI_IMAGE, puis « docker compose up -d ».
+services:
+  api:
+    image: ${TURBOAI_IMAGE:?à définir dans .env}
+    env_file: .env
+    environment:
+      TURBOAI_LLM_URL: http://host.docker.internal:11434
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    volumes: ["./models:/app/models:ro", "./data:/app/data:ro", "./corpus:/app/corpus:ro", "./index:/app/index", "./logs:/app/logs"]
+  ui:
+    image: ${TURBOAI_IMAGE:?à définir dans .env}
+    command: ["python", "-m", "streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      TURBOAI_API_URL: http://api:8000
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    ports: ["8501:8501"]
+    volumes: ["./data:/app/data:ro", "./models:/app/models:ro"]
+    depends_on: [api]

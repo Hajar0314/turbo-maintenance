@@ -3,7 +3,7 @@
 services:
   api:
     build: .
-    image: turboai:0.1.0
+    image: turboai:1.0.0
     env_file: .env                 # clés et réglages : jamais dans l'image
     environment:
       TURBOAI_LLM_URL: http://host.docker.internal:11434
@@ -22,7 +22,7 @@ services:
       - ./logs:/app/logs
 
   ui:
-    image: turboai:0.1.0
+    image: turboai:1.0.0
     command: ["python", "-m", "streamlit", "run", "ui/app.py", "--server.port=8501",
               "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
     # L'image porte le test de santé de l'API (port 8000) : ici il serait toujours en échec, on le remplace.
@@ -44,7 +44,7 @@ services:
         condition: service_healthy
 
   mlflow:
-    image: turboai:0.1.0
+    image: turboai:1.0.0
     command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000",
               "--backend-store-uri", "sqlite:////mlflow/mlflow.db",
               "--default-artifact-root", "/home/hajar/turbo-maintenance/mlruns"]
