@@ -1,20 +1,23 @@
 """API TurboAI. Ordre des contrôles : route, clé (401), rôle (403), schéma (422), modèle (503)."""
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
 import httpx
+import numpy as np
 import pandas as pd
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from turboai import __version__, config
+from turboai import __version__, config, explain
 from turboai.api.schemas import (
     DecisionIn,
     DecisionOut,
+    ExplicationOut,
     FleetItem,
     FlightIn,
     IncidentIn,
@@ -30,6 +33,11 @@ from turboai.rag.answer import repondre
 from turboai.rag.index import build_index, load_index
 
 log = logging.getLogger("turboai")
+log.setLevel(logging.INFO)
+if not log.handlers:  # uvicorn n'affiche pas ce journal sans son propre gestionnaire
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    log.addHandler(_handler)
 
 NO_INDEX = "Index des documents absent : lancez python -m turboai.rag.index, puis relancez l'API."
 OLLAMA_DOWN = "LLM ou modèle d'embedding injoignable : Ollama est-il lancé ?"
@@ -79,6 +87,31 @@ def create_app(llm=None, embed=None) -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST"],
                        allow_headers=["X-API-Key", "Content-Type"])
 
+    stats = {"requests": 0, "errors": 0, "total_ms": 0.0, "by_status": {}}
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        """Méthode, chemin, code et durée. Jamais la clé ni le corps."""
+        start = time.perf_counter()
+        code = 500
+        try:
+            response = await call_next(request)
+            code = response.status_code
+            return response
+        finally:
+            ms = (time.perf_counter() - start) * 1000
+            stats["requests"] += 1
+            stats["errors"] += code >= 500
+            stats["total_ms"] += ms
+            stats["by_status"][str(code)] = stats["by_status"].get(str(code), 0) + 1
+            log.info("%s %s %d %.1f ms", request.method, request.url.path, code, ms)
+
+    @app.get("/stats")
+    def get_stats():
+        n = stats["requests"]
+        return {"requests": n, "errors": stats["errors"], "by_status": stats["by_status"],
+                "mean_latency_ms": round(stats["total_ms"] / n, 1) if n else 0.0}
+
     @app.get("/health")
     def health(request: Request):
         p = request.app.state.predictor
@@ -118,6 +151,27 @@ def create_app(llm=None, embed=None) -> FastAPI:
         return PredictOut(unit=flight.unit, cycle=flight.cycle, is_degraded=bool(r.is_degraded),
                           degradation_probability=round(float(r.degradation_probability), 4),
                           mode=str(r["mode"]), rul_flights=round(float(r.rul), 1), models=p.versions())
+
+    @router.post("/explain", response_model=ExplicationOut)
+    def explain_flight(flight: FlightIn, request: Request):
+        p: Predictor | None = request.app.state.predictor
+        if p is None:
+            raise HTTPException(503, NO_MODEL)
+        expl = explain.from_bundle(p.bundles["health"])
+        if expl is None:
+            raise HTTPException(503, "Le modèle de santé chargé n'est pas explicable.")
+        expected, given = set(p.features), set(flight.features)
+        missing, unknown = expected - given - {"cycle"}, given - expected
+        if missing or unknown:
+            raise HTTPException(422, f"Variables manquantes : {sorted(missing)[:5]} ; inattendues : {sorted(unknown)[:5]}")
+        row = pd.DataFrame([{**flight.features, "unit": flight.unit, "cycle": flight.cycle}])
+        c = explain.contributions(expl, row).iloc[0]
+        base = expl[4]
+        logit = base + float(c.sum())
+        order = c.abs().sort_values(ascending=False).index
+        return ExplicationOut(unit=flight.unit, cycle=flight.cycle, base=base, logit=logit,
+                              degradation_probability=round(float(1 / (1 + np.exp(-logit))), 4),
+                              contributions=[{"variable": v, "contribution": float(c[v])} for v in order])
 
     @router.get("/fleet", response_model=list[FleetItem], dependencies=[Depends(require_min("responsable"))])
     def fleet(request: Request, cycle: Annotated[int | None, Query(ge=1, le=2000)] = None):
