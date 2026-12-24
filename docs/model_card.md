@@ -1,6 +1,6 @@
 # Fiche du modèle TurboAI
 
-Version applicative : 1.0.0
+Version : 1.0.0
 
 Tag de livraison : `v1.0` (commit `aa514df`)
 
