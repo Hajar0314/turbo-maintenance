@@ -1,0 +1,1283 @@
+% !TEX program = xelatex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\usepackage[hmargin=1.7cm,top=1.6cm,bottom=1.6cm,footskip=0.8cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Palette orange et bleu clair ----------
+\definecolor{orange}{RGB}{232,119,34}
+\definecolor{bleu}{RGB}{79,163,224}
+\definecolor{bleufonce}{RGB}{43,110,165}
+\definecolor{bleuclair}{RGB}{226,240,250}
+\definecolor{bleupale}{RGB}{243,249,253}
+\definecolor{orangepale}{RGB}{254,240,226}
+\definecolor{gris}{RGB}{70,70,70}
+
+\renewcommand{\arraystretch}{1.12}
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\setlist[itemize]{label=\textbullet}
+
+\titleformat{\section}{\Large\bfseries\color{orange}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleu}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.7em}{0.3em}
+\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\color{gris}\small Rapport de projet TurboAI}
+\fancyhead[R]{\color{gris}\small Hajar Belhachmi}
+\fancyfoot[C]{\color{orange}\thepage}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newtcolorbox{justif}[1]{colback=orangepale,colframe=orange,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,title={#1},fonttitle=\bfseries\small,coltitle=white,colbacktitle=orange}
+\newcommand{\entete}{\rowcolor{bleuclair}}
+\newtcolorbox{remarque}{colback=bleuclair,colframe=bleu,boxrule=0.6pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt}
+
+% ---------- Styles des schémas ----------
+\tikzset{
+  box/.style={rectangle,rounded corners=3pt,draw=bleu,fill=bleuclair,minimum height=0.9cm,
+    align=center,font=\small,inner sep=4pt},
+  hot/.style={rectangle,rounded corners=3pt,draw=orange,fill=orangepale,minimum height=0.9cm,
+    align=center,font=\small,inner sep=4pt},
+  plain/.style={rectangle,rounded corners=3pt,draw=gris!60,fill=white,minimum height=0.9cm,
+    align=center,font=\small,inner sep=4pt},
+  fl/.style={-{Stealth[length=2.6mm]},thick,color=gris},
+  lbl/.style={font=\scriptsize\itshape,color=gris},
+  zone/.style={rectangle,rounded corners=5pt,draw=bleu,dashed,inner sep=8pt}
+}
+
+% ---------- Capture d'écran encadrée ----------
+\newcommand{\capture}[3][0.9]{%
+  \begin{figure}[htbp]
+  \centering
+  \fcolorbox{bleu}{white}{\includegraphics[width=#1\textwidth]{captures/#2.png}}
+  \caption{#3}
+  \end{figure}}
+
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.5em}}
+\makeatother
+\begin{document}
+
+% =================== PAGE DE GARDE ===================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=3.5pt,color=bleu]
+    ([shift={(1.1cm,1.1cm)}]current page.south west) rectangle
+    ([shift={(-1.1cm,-1.1cm)}]current page.north east);
+\end{tikzpicture}
+\centering
+\vspace*{0.4cm}
+
+\includegraphics[width=5.6cm]{emsi.png}
+
+\vspace{2.0cm}
+{\fontsize{22}{26}\selectfont\bfseries\color{gris} RAPPORT DE PROJET\par}
+\vspace{0.4cm}
+{\Large\color{gris} Maintenance prédictive et intelligence artificielle\par}
+\vspace{0.4cm}
+{\bfseries\color{bleufonce} Filière : Intelligence Artificielle et Sciences de Données\par}
+\vspace{1.4cm}
+
+\begin{tcolorbox}[colback=orange,colframe=bleu,boxrule=1.5pt,arc=0pt,width=0.86\textwidth,
+  halign=center,top=14pt,bottom=14pt]
+{\color{white}\fontsize{25}{30}\selectfont\bfseries TurboAI\par}
+\vspace{0.3cm}
+{\color{white}\Large\bfseries Maintenance prédictive de turboréacteurs\par}
+\vspace{0.3cm}
+\textcolor{white}{\rule{0.9\linewidth}{0.6pt}}\par
+\vspace{0.2cm}
+{\color{white}\normalsize Modèles de machine learning sur les données NASA N-CMAPSS, seuil choisi par le coût, API sécurisée, assistant documentaire RAG, déploiement Docker. Version 1.0.0, tag v1.0\par}
+\end{tcolorbox}
+
+\vspace{2.0cm}
+\begin{minipage}[t]{0.42\textwidth}
+\raggedright
+{\bfseries\color{bleufonce} Réalisé par :}\\[0.4em]
+\textbullet\ Hajar Belhachmi
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.42\textwidth}
+\raggedright
+{\bfseries\color{bleufonce} Encadré par :}\\[0.4em]
+\textbullet\ Prof. Fouad Agramelal
+\end{minipage}
+
+\vfill
+{\large\bfseries Année universitaire\par}
+\vspace{0.3cm}
+\colorbox{bleu}{\color{white}\bfseries\ \ 2026 / 2027\ \ }
+\vspace{1.6cm}
+\end{titlepage}
+
+% =================== RÉSUMÉ ===================
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+TurboAI est un prototype de maintenance prédictive qui aide une équipe de maintenance à suivre une flotte de turboréacteurs. À partir d'un résumé de chaque vol, le système estime si le moteur est sain ou dégradé, identifie le type de dégradation (HPT ou HPT+LPT) et estime le nombre de vols restants avant la fin de vie, appelé RUL. Un assistant documentaire répond aux questions des techniciens à partir d'un corpus de procédures, en citant ses sources. Une route d'explication, fondée sur des valeurs de Shapley exactes pour le modèle linéaire, indique quelles variables ont fait lever une alerte.
+
+Les données sont les jeux simulés NASA N-CMAPSS (DS01, DS02, DS03), fusionnés en 2\,643 vols et 34 moteurs, évalués par moteur avec un test final de 10 moteurs. Le seuil d'alerte santé livré, 0,35, est choisi par le coût des erreurs (un vol dégradé sans alarme compte cinq fois une fausse alerte) sous des contraintes de rappel et de spécificité (ADR 003). Au test final mesuré avec l'ancien seuil 0,4183, la santé atteint un rappel de 0,856 et une spécificité de 0,969, le type un F1 macro de 0,588 (cible 0,80 non atteinte) et la RUL une RMSE de 7,77 contre 10,22 pour la baseline (gain de 24\,\%, cible de 30\,\% non atteinte). Ce test n'a pas été rejoué au seuil livré, et avec 10 moteurs les intervalles de confiance ne permettent pas de démontrer le gain sur la baseline de RUL.
+
+La version 1.0.0, tag \code{v1.0}, est publiée sur GHCR et se lance avec Docker Compose. Ce rapport suit les consignes de livraison : données et analyse exploratoire, formulation des problèmes, architecture et liste des ADR, choix technologiques, résultats face aux critères d'acceptation et à la baseline, limites, coût et risques.
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+% =================== 1 ===================
+\section{Introduction et contexte}
+
+Une équipe de maintenance qui suit une flotte de turboréacteurs doit, après chaque vol, repérer les moteurs qui demandent une inspection et planifier les interventions. Les mesures des capteurs sont nombreuses et leur interprétation manuelle est longue. TurboAI fournit une aide à la décision fondée sur les données, sans jamais remplacer le jugement de l'équipe. Les données sont simulées : le projet est un prototype académique, qui ne remplace ni les manuels constructeur, ni la réglementation, ni la décision d'un responsable de maintenance.
+
+\subsection{Objectifs}
+
+\begin{itemize}
+\item Détecter si un moteur est sain ou dégradé après chaque vol, avec un seuil justifié par le coût des erreurs.
+\item Indiquer le type de dégradation pour orienter l'inspection vers le bon module.
+\item Estimer la durée de vie restante pour donner une urgence à la planification.
+\item Expliquer une alerte et interroger des procédures documentaires avec des réponses sourcées.
+\item Protéger l'accès aux fonctions et aux documents selon le rôle de l'utilisateur.
+\end{itemize}
+
+\subsection{Livraison}
+
+La version applicative est 1.0.0 et le tag de livraison Git est \code{v1.0} (commit \code{aa514df}). L'image est publiée sous \code{ghcr.io/hajar0314/turboai:v1.0}. Il n'y a pas de serveur distant : l'application tourne avec Docker Compose, interface sur \code{http://localhost:8501} et API sur le port 8000. Les clés de démonstration sont fournies à part et n'apparaissent jamais dans ce rapport.
+
+% =================== DONNÉES ET EDA ===================
+\section{Le jeu de données et son analyse exploratoire (EDA)}\label{sec:eda}
+
+\subsection{Présentation du dataset NASA N-CMAPSS}
+
+N-CMAPSS est un jeu de données \textbf{simulé} par la NASA : des turboréacteurs sont suivis vol après vol jusqu'à la fin de vie (article de Arias Chao, Kulkarni, Goebel et Fink, Data, 2021). Le projet fusionne trois sous-jeux au format HDF5 : DS01, DS02 et DS03. Les mesures sont enregistrées à 1~Hz, soit une ligne par seconde de vol (environ 6,5 à 9,8 millions de lignes par sous-jeu).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l *{7}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\entete \textbf{Sous-jeu} & \textbf{Moteurs} & \textbf{Vols} & \textbf{Dév. / test} & \textbf{Vols sains} & \textbf{Vols dégradés} & \textbf{Vie moy. (vols)} & \textbf{Vie min à max}\\
+\midrule
+DS01 & 10 & 894 & 6 / 4 & 269 & 625 & 89,4 & 75 à 100\\
+DS02 & 9 & 648 & 9 / 0 & 171 & 477 & 72,0 & 59 à 89\\
+DS03 & 15 & 1\,101 & 9 / 6 & 385 & 716 & 73,4 & 59 à 93\\
+\midrule
+\textbf{Total} & \textbf{34} & \textbf{2\,643} & \textbf{24 / 10} & \textbf{825} & \textbf{1\,818} & & 59 à 100\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Chaque fichier sépare les informations en blocs. Seules les grandeurs observables sur un moteur en service servent d'entrées.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X c l@{}}
+\toprule
+\entete \textbf{Bloc} & \textbf{Contenu} & \textbf{Nb} & \textbf{Usage}\\
+\midrule
+\code{W} & Conditions de vol & 4 & Entrées\\
+\code{X\_s} & Capteurs physiques mesurés & 14 & Entrées\\
+\code{X\_v} & Capteurs virtuels calculés par le simulateur & 14 & Exclus (fuite)\\
+\code{T} & Paramètres de santé cachés des modules & 10 & Exclus (fuite)\\
+\code{A} & Moteur, numéro de vol, classe de vol, état \code{hs} & 4 & Contexte et cibles\\
+\code{Y} & RUL & 1 & Cible\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Les variables et leurs types}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X l l@{}}
+\toprule
+\entete \textbf{Variable} & \textbf{Signification} & \textbf{Unité} & \textbf{Type}\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Conditions de vol (4)}}\\
+\code{alt} & Altitude & ft & Quantitative continue\\
+\code{Mach} & Nombre de Mach & sans & Quantitative continue\\
+\code{TRA} & Angle de la manette des gaz & \% & Quantitative continue\\
+\code{T2} & Température totale à l'entrée de la soufflante & °R & Quantitative continue\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Capteurs physiques (14)}}\\
+\code{T24}, \code{T30} & Températures en sortie des compresseurs BP et HP & °R & Quantitative continue\\
+\code{T48}, \code{T50} & Températures en sortie des turbines HP et BP & °R & Quantitative continue\\
+\code{P2}, \code{P15}, \code{P21} & Pressions totales : entrée, canal secondaire, sortie soufflante & psia & Quantitative continue\\
+\code{P24}, \code{Ps30} & Pressions en sortie des compresseurs BP et HP (statique) & psia & Quantitative continue\\
+\code{P40}, \code{P50} & Pressions : chambre de combustion, sortie turbine BP & psia & Quantitative continue\\
+\code{Nf}, \code{Nc} & Régimes de la soufflante et du corps HP & tr/min & Quantitative continue\\
+\code{Wf} & Débit de carburant & pps & Quantitative continue\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Contexte et cibles (jamais des entrées, sauf \code{cycle} pour la RUL)}}\\
+\code{unit} & Identifiant du moteur & & Qualitative nominale\\
+\code{cycle} & Numéro du vol & vols & Quantitative discrète\\
+\code{Fc} & Classe de durée de vol (1 court, 2 moyen, 3 long) & & Qualitative ordinale\\
+\code{hs} & État de santé (1 sain, 0 dégradé) & & Qualitative binaire\\
+\code{is\_degraded} & \textbf{Cible santé} (1 dégradé, 0 sain) & & Qualitative binaire\\
+\code{mode} & \textbf{Cible type} (HPT ou HPT+LPT) & & Qualitative nominale\\
+\code{rul} & \textbf{Cible RUL}, vols restants & vols & Quantitative discrète\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+HP et BP désignent la haute et la basse pression ; HPT et LPT les turbines haute et basse pression.
+
+\subsection{Des mesures à une ligne par vol}
+
+Chaque vol est résumé par cinq statistiques de chacune des 18 variables (moyenne, écart type, minimum, maximum, pente), soit $18\times5=90$ caractéristiques numériques continues. La préparation dépend ensuite de la tâche.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X c@{}}
+\toprule
+\entete \textbf{Tâche} & \textbf{Entrées du modèle livré} & \textbf{Nombre}\\
+\midrule
+Santé & Les 90 statistiques brutes & 90\\
+Type & Capteurs seuls, en écart à la référence du moteur (conditions de vol retirées) & 70\\
+RUL & Les 90 statistiques en écart à la référence, plus le numéro du vol & 91\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La référence d'un moteur est la médiane de ses 10 premiers vols.
+
+\subsection{Qualité des données}
+
+\begin{itemize}
+\item \textbf{Valeurs manquantes ou infinies} : aucune dans les trois sous-jeux ; aucune imputation n'est nécessaire.
+\item \textbf{Cohérence} : la RUL diminue de 1 à chaque vol et vaut 0 au dernier ; \code{hs} est constant dans un vol ; aucun moteur ne repasse de dégradé à sain ; le codage de \code{hs} est le même partout.
+\item \textbf{Valeurs extrêmes (DS01)} : la règle de l'écart interquartile signale en moyenne 0,62\,\% des mesures, au plus 3,78\,\% (\code{Wf}). Environ la moitié se situe dans les 10 premiers \% du vol : ce sont des phases de vol, pas des erreurs, et elles sont conservées.
+\end{itemize}
+
+\subsection{Anatomie d'un vol et distributions}
+
+Les graphiques exploratoires de cette partie viennent des notebooks du dépôt. Sauf mention contraire, ils portent sur DS01.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.56\textwidth]{eda/vol.png}
+\caption{Altitude, poussée, température \code{T48} et régime \code{Nc} au cours de trois vols.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{eda/distributions.png}
+\caption{Distribution des 4 conditions de vol et des 14 capteurs (mesures échantillonnées, DS01).}
+\end{figure}
+
+Les distributions ont plusieurs pics et ne sont pas gaussiennes : elles mélangent le décollage, la montée, la croisière et la descente. Une moyenne globale compare donc des situations physiques différentes, d'où l'intérêt de plusieurs statistiques par vol.
+
+\subsection{Les moteurs et les variables cibles}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{eda/moteurs.png}
+\caption{Durée de vie, classes de vol, début de dégradation et type déduit, pour les trois sous-jeux.}
+\end{figure}
+
+Le type affiché ci-dessus est déduit par le notebook à partir des paramètres cachés, avec un seuil heuristique : il classe 2 moteurs de DS03 en LPT seul. Le projet étiquette tous les moteurs DS03 HPT+LPT ; cet écart reste à vérifier.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.62\textwidth, height=4.8cm, bar width=16pt, ymin=0, ymax=1600,
+  symbolic x coords={Santé dév.,Santé test,Type dév.,Type test}, xtick=data, enlarge x limits=0.18,
+  nodes near coords, every node near coord/.append style={font=\scriptsize,/pgf/number format/1000 sep={\,}},
+  ylabel={Vols}, tick label style={font=\scriptsize}, label style={font=\small},
+  legend style={font=\scriptsize,at={(1.03,0.5)},anchor=west,draw=none}, legend cell align=left]
+\addplot[fill=bleu,draw=bleu] coordinates {(Santé dév.,566) (Santé test,259) (Type dév.,593) (Type test,230)};
+\addplot[fill=orange,draw=orange] coordinates {(Santé dév.,1298) (Santé test,520) (Type dév.,705) (Type test,290)};
+\legend{Sain ou HPT, Dégradé ou HPT+LPT}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+La santé est \textbf{déséquilibrée} (environ 69\,\% de vols dégradés au total) ; le type, mesuré sur les seuls vols dégradés, l'est peu. La classe majoritaire fixe donc la baseline à battre.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.74\textwidth]{eda/rul.png}
+\caption{RUL selon le numéro de vol et distribution de la RUL selon l'état de santé (DS01).}
+\end{figure}
+
+La RUL décroît linéairement avec le numéro du vol ; seule la durée de vie totale, différente d'un moteur à l'autre, est inconnue. En DS01, le numéro du vol sépare à lui seul les vols sains et dégradés (AUC 0,983) : il est donc \textbf{exclu des entrées de santé}, pour ne pas apprendre l'âge à la place de l'état du moteur.
+
+\subsection{Relations entre les variables}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{eda/correlations.png}
+\caption{Corrélations de Spearman : mesures, moyennes par vol, puis résidus après retrait des conditions de vol.}
+\end{figure}
+
+\begin{itemize}
+\item Les conditions de vol expliquent de 98 à 99,9\,\% de la variance des moyennes des capteurs sur les vols sains.
+\item La redondance est forte : 36 paires sur 153 ont une corrélation supérieure à 0,98 (par exemple \code{P15} et \code{P21}, \code{Ps30} et \code{P40}).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{eda/auc.png}
+\caption{Pouvoir de séparation sain ou dégradé, en valeur brute et après retrait des conditions de vol.}
+\end{figure}
+
+Après retrait des conditions de vol, l'AUC de la moyenne de \code{T50} passe de 0,53 à 0,88 et celle de \code{T48} de 0,63 à 0,82 : la dégradation est présente mais masquée par le profil du vol. Ces résidus, comme les statistiques de montée et de croisière, sont des \textbf{explorations} : ils ne sont pas des entrées du modèle de santé livré.
+
+\subsection{Fusion, découpage et versionnement}
+
+Les numéros de moteur se répètent d'un sous-jeu à l'autre : DS02 conserve les siens, ceux de DS01 sont décalés de 1000 et ceux de DS03 de 3000 (ADR 002). Le découpage se fait par moteur : 24 moteurs (1\,864 vols) en développement et 10 moteurs DS01 et DS03 (779 vols) en test final. Git ne versionne que le pointeur DVC du Parquet ; les fichiers HDF5, le Parquet et les modèles sont exclus. Le remote DVC \code{partage} a été vérifié par un push et un pull sur la même machine (empreinte MD5 identique) ; l'accès depuis un autre poste n'est pas testé. Les modèles demandent une sauvegarde externe.
+
+% =================== PROBLÈMES ===================
+\section{Formulation des problèmes : classification ou régression}
+
+La nature de la variable cible détermine le type de problème : une cible qualitative donne une classification, une cible numérique une régression. TurboAI traite trois problèmes d'apprentissage supervisé.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+\entete & \textbf{1. Santé} & \textbf{2. Type de dégradation} & \textbf{3. Durée de vie restante}\\
+\midrule
+\textbf{Problème} & Classification binaire & Classification binaire & Régression\\
+\textbf{Question} & Le moteur est-il dégradé ? & Quel module examiner ? & Combien de vols reste-t-il ?\\
+\textbf{Variable cible} & \code{is\_degraded} & \code{mode} & \code{rul}\\
+\textbf{Type de la cible} & Qualitative binaire & Qualitative nominale & Quantitative discrète, traitée comme numérique\\
+\textbf{Valeurs} & 0 sain, 1 dégradé & HPT, HPT+LPT & 0 à 99 vols\\
+\textbf{Vols utilisés} & Tous & Dégradés seulement & Tous\\
+\textbf{Entrées} & 90 & 70 & 91\\
+\textbf{Modèle retenu} & Régression logistique & Régression logistique & LightGBM\\
+\textbf{Sortie} & Probabilité, puis seuil 0,35 & Classe & Nombre de vols\\
+\textbf{Métriques} & Rappel, spécificité, ROC-AUC & F1 macro & RMSE, score NASA\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La cible santé vient de \code{hs} (\code{is\_degraded} vaut 1 quand \code{hs} vaut 0). La cible type vient du sous-jeu pour DS01 (HPT) et DS03 (HPT+LPT), et du numéro de moteur pour DS02. Malgré son nom, la \textbf{régression} logistique est ici un modèle de \textbf{classification} : elle estime la probabilité d'une classe.
+
+% =================== 2 ===================
+\section{Problème et décision}
+
+Après un vol, les mesures doivent être interprétées pour décider s'il faut surveiller ou inspecter le moteur, quel module examiner et quand envisager une dépose. La difficulté principale tient au faible nombre d'unités indépendantes : même après fusion, il n'y a que 34 moteurs simulés. Le système recommande, le responsable décide, et aucune action de maintenance n'est déclenchée automatiquement.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.7cm]
+\node[plain] (v) {Vol\\terminé};
+\node[box,right=of v] (d) {Résumé\\du vol};
+\node[box,right=of d] (m) {Modèles\\santé, type, RUL};
+\node[hot,right=of m] (rec) {Recommandation\\et explication};
+\node[plain,right=of rec,draw=orange,thick] (h) {Décision du\\responsable};
+\draw[fl] (v)--(d); \draw[fl] (d)--(m); \draw[fl] (m)--(rec); \draw[fl] (rec)--(h);
+\end{tikzpicture}
+\end{center}
+
+Toutes les erreurs n'ont pas le même coût. Un faux négatif de santé et une RUL trop optimiste retardent une inspection : ce sont les risques les plus sérieux. Une fausse alerte coûte du temps d'atelier et réduit la confiance. Un type erroné peut orienter l'inspection vers le mauvais module. Cette asymétrie justifie le choix du seuil par le coût (section~\ref{sec:seuil}).
+
+\begin{remarque}
+Une alerte n'est pas une preuve de panne, et l'absence d'alerte ne garantit pas qu'un moteur est sain. La RUL ne doit pas servir seule à décaler une dépose.
+\end{remarque}
+
+% =================== ACTEURS ===================
+\section{Acteurs et permissions}\label{sec:acteurs}
+
+Trois acteurs utilisent TurboAI, chacun avec sa propre clé API. Chaque rôle hérite des droits du précédent. Le responsable prend la décision finale.
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\node[box,minimum width=3.3cm] (t) at (0,0) {\textbf{Technicien}\\diagnostique, inspecte};
+\node[hot,minimum width=3.3cm] (r) at (0,-1.9) {\textbf{Responsable}\\priorise, décide};
+\node[plain,minimum width=3.3cm,draw=orange,thick] (a) at (0,-3.8) {\textbf{Administrateur}\\maintient le système};
+\node[box,minimum width=8.6cm] (ft) at (8.3,0) {Prédire et expliquer un vol, interroger l'assistant,\\structurer un incident ; 28 documents};
+\node[hot,minimum width=8.6cm] (fr) at (8.3,-1.9) {Consulter la flotte, enregistrer une décision ;\\4 documents réservés (32 au total)};
+\node[plain,minimum width=8.6cm,draw=orange,thick] (fa) at (8.3,-3.8) {Reconstruire l'index documentaire ;\\2 documents réservés (34 au total)};
+\draw[fl] (t)--(ft); \draw[fl] (r)--(fr); \draw[fl] (a)--(fa);
+\draw[fl,dashed] (r)--node[lbl,right]{hérite}(t);
+\draw[fl,dashed] (a)--node[lbl,right]{hérite}(r);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X c c c c@{}}
+\toprule
+\entete \textbf{Route} & \textbf{Action} & \textbf{Sans clé} & \textbf{Tech.} & \textbf{Resp.} & \textbf{Admin.}\\
+\midrule
+\code{GET /health}, \code{/stats} & État et statistiques de l'API & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{GET /v1/me} & Connaître son rôle & -- & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/predict} & Santé, type et RUL d'un vol & -- & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/explain} & Expliquer une alerte & -- & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/question} & Interroger les documents & -- & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/incident} & Structurer un message d'incident & -- & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\code{GET /v1/fleet} & Consulter la flotte & -- & -- & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/decisions} & Enregistrer une décision & -- & -- & $\checkmark$ & $\checkmark$\\
+\code{POST /v1/reindex} & Reconstruire l'index & -- & -- & -- & $\checkmark$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Une clé absente ou fausse donne le code 401 ; un rôle insuffisant donne le code 403. L'héritage permet techniquement à l'administrateur d'enregistrer une décision : c'est un point à revoir si les responsabilités doivent être strictement séparées.
+
+% =================== 3 ===================
+\section{Architecture et décisions (ADR)}
+
+\subsection{Schéma d'architecture}
+
+Le système comprend une chaîne hors ligne, qui prépare les données et entraîne les modèles, et une chaîne en ligne composée de trois services Docker. Ollama tourne sur la machine hôte.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[zone,fill=bleupale] (-0.3,-0.4) rectangle (6.6,4.9);
+\node[font=\small\bfseries,color=orange,anchor=north west] at (-0.2,4.85) {Chaîne hors ligne};
+\node[plain,minimum width=2.5cm] (h5) at (1.2,3.9) {Fichiers HDF5\\DS01, DS02, DS03};
+\node[box,minimum width=2.5cm] (pq) at (4.8,3.9) {Parquet suivi\\par DVC};
+\node[box,minimum width=2.5cm] (tr) at (4.8,2.4) {Entraînement\\validation par moteur};
+\node[hot,minimum width=2.5cm] (mo) at (1.2,2.4) {Modèles joblib\\et suivi MLflow};
+\node[plain,minimum width=2.5cm] (co) at (1.2,0.7) {Corpus\\34 documents};
+\node[box,minimum width=2.5cm] (ix) at (4.8,0.7) {Index bge-m3\\morceaux 60 mots};
+\draw[fl] (h5)--(pq); \draw[fl] (pq)--(tr); \draw[fl] (tr)--(mo); \draw[fl] (co)--(ix);
+\draw[zone,fill=orangepale] (7.3,-0.4) rectangle (14.2,4.9);
+\node[font=\small\bfseries,color=orange,anchor=north west] at (7.4,4.85) {Chaîne en ligne (Docker Compose)};
+\node[hot,minimum width=2.5cm] (ui) at (8.8,3.6) {Interface\\Streamlit :8501};
+\node[hot,minimum width=2.5cm] (api) at (12.4,3.6) {API FastAPI\\:8000};
+\node[box,minimum width=2.5cm] (ml) at (8.8,1.9) {MLflow\\:5000};
+\node[plain,minimum width=2.5cm,draw=orange,thick] (ol) at (12.4,1.9) {Ollama sur l'hôte\\:11434};
+\node[box,minimum width=5.8cm] (vo) at (10.6,0.4) {Volumes : modèles, données, corpus, index, journaux};
+\draw[fl] (ui)--node[lbl,above]{clé API}(api);
+\draw[fl] (api)--(ol);
+\draw[fl,dashed] (6.6,2.4)--(7.3,1.3);
+\draw[fl,dashed] (6.6,0.7)--(7.3,0.7);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Liste des décisions d'architecture}
+
+Dix décisions sont consignées dans \code{docs/adr}. Deux sont encore au statut proposé : elles attendent une validation explicite.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}c l X@{}}
+\toprule
+\entete \textbf{ADR} & \textbf{Statut} & \textbf{Décision}\\
+\midrule
+001 & Accepté & Seuil réglé sur la validation par moteur, alarme après deux dépassements consécutifs\\
+002 & Accepté & Fusion DS01, DS02, DS03 avec identifiants uniques, test final limité aux moteurs jamais utilisés\\
+003 & Accepté & Seuil santé le moins cher sous rappel d'au moins 0,85 et spécificité d'au moins 0,80\\
+004 & Accepté & Validation des entrées : schémas, bornes larges, erreurs 422 et 503 testées\\
+005 & Accepté & Clés par rôle, autorisations et CORS par liste d'origines\\
+006 & Proposé & Modèles livrés documentés ; type et RUL n'atteignent pas leurs critères\\
+007 & Accepté & Image sans modèle ni secret, publiée et vérifiée par pull\\
+008 & Proposé & Déploiement et retour arrière ; essai sur machine séparée à valider\\
+009 & Accepté & Morceaux de 60 mots avec chevauchement de 15\\
+010 & Accepté & Réponses sourcées, 0 attaque réussie sur 4\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =================== CHOIX TECHNOLOGIQUES ===================
+\section{Choix technologiques}\label{sec:techno}
+
+Chaque outil répond à une contrainte du projet. Les versions indiquées sont celles figées pour l'image Docker (\code{requirements-docker.txt}).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\entete \textbf{Outil et version} & \textbf{Rôle et contrainte satisfaite} & \textbf{Alternative écartée}\\
+\midrule
+Python 3.11 & Science des données et API dans un seul langage & R, moins intégré au déploiement retenu\\
+h5py ; pandas 3.1.2 & Lecture HDF5 par blocs et agrégation par vol & Spark, disproportionné après agrégation\\
+scikit-learn 1.9.1 & Modèles tabulaires, validation groupée, métriques, baselines & Réimplémenter les algorithmes\\
+LightGBM 4.7.0 & Boosting sur données tabulaires ; modèle de RUL & Réseaux profonds, non justifiés avec 34 moteurs\\
+FastAPI 0.168.3, Uvicorn 0.58.0 & API typée et documentation OpenAPI & Flask (validation à ajouter), Django (trop lourd)\\
+Pydantic & Validation des entrées et des réponses du LLM (section~\ref{sec:pydantic}) & Vérifications écrites à la main\\
+Streamlit 1.68.0 & Interface Python rapide, pages par rôle & Front-end séparé, disproportionné\\
+Ollama & LLM et embeddings exécutés en local & API hébergée, qui enverrait les textes à un tiers\\
+MLflow 3.18.2 & Historique et comparaison des entraînements & Suivi manuel dans un tableur\\
+DVC & Versionner le Parquet hors de Git & Binaire versionné directement dans Git\\
+Docker Compose & API, interface et MLflow lancés ensemble & Démarrage manuel de chaque service\\
+pytest, Ruff & Tests reproductibles et style & Vérifications manuelles\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Pour les modèles de langage et d'embeddings, les choix s'appuient sur des mesures (section~\ref{sec:ragcompare}).
+
+% =================== PYDANTIC ===================
+\section{Validation des données avec Pydantic}\label{sec:pydantic}
+
+Pydantic décrit la forme attendue d'une donnée par une classe Python typée, puis refuse ce qui ne la respecte pas. Dans TurboAI, il protège deux frontières : ce que le client envoie à l'API, et ce que le LLM renvoie.
+
+\subsection{Les schémas de l'API}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\entete \textbf{Schéma} & \textbf{Règles principales}\\
+\midrule
+\code{FlightIn} & \code{unit} de 1 à 9999, \code{cycle} de 1 à 2000, statistiques numériques finies, plages physiques, champs inconnus refusés\\
+\code{DecisionIn} & \code{decision} parmi surveiller, inspecter, deposer ; commentaire de 500 caractères au plus\\
+\code{QuestionIn}, \code{IncidentIn} & Texte de 3 à 500 caractères, champs inconnus refusés\\
+\code{PredictOut}, \code{ExplicationOut} & Forme fixe des réponses, avec un avertissement sur les limites\\
+\code{Reponse} (RAG) & Réponse de 1\,500 caractères au plus et liste de sources obligatoire\\
+\code{Incident} (LLM) & Moteur optionnel, symptôme dans une liste fermée, urgence de 1 à 3, résumé de 200 caractères au plus\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Exemple tiré de \code{turboai/api/schemas.py} (extrait abrégé) :
+
+\begin{tcolorbox}[colback=bleupale,colframe=bleu,boxrule=0.5pt,arc=2pt,top=1pt,bottom=1pt]
+\begin{verbatim}
+class FlightIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # champ inconnu : refus
+    unit: int = Field(ge=1, le=9999)
+    cycle: int = Field(ge=1, le=2000)
+    features: dict[str, Value]                  # valeurs finies et bornées
+
+    @field_validator("features")
+    @classmethod
+    def valeurs_physiques(cls, features):
+        ...  # contrôle chaque capteur contre ses bornes physiques
+\end{verbatim}
+\end{tcolorbox}
+
+Les bornes écartent l'impossible, pas l'inhabituel : par exemple 100 à 5000~°R pour les températures. Un \code{hs} envoyé par le client est refusé, ce qui empêche aussi de fournir l'étiquette en entrée.
+
+\subsection{Exemples de refus}
+
+Ces messages ont été obtenus en exécutant les schémas du projet ; l'API répond alors avec le code 422.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\entete \textbf{Donnée envoyée} & \textbf{Message de Pydantic}\\
+\midrule
+\code{T50\_mean = 9000} & \code{T50\_mean = 9000.0 hors de la plage physique [100, 5000]}\\
+Champ \code{hs} ajouté au vol & \code{Extra inputs are not permitted}\\
+\code{decision = "ignorer"} & \code{Input should be 'surveiller', 'inspecter' or 'deposer'}\\
+Question \code{"ok"} & \code{String should have at least 3 characters}\\
+\code{urgence = 5} & \code{Input should be less than or equal to 3}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Sortie structurée du LLM}
+
+Le schéma JSON de la classe (\code{model\_json\_schema()}) est transmis à Ollama, puis la réponse est contrôlée avec \code{model\_validate\_json()}. Pour l'assistant, une réponse invalide donne la phrase « Je ne trouve pas la réponse dans les documents. ». Pour un incident, l'erreur est renvoyée au modèle pour un second essai, puis une erreur est levée. Une réponse valide pour Pydantic n'est pas forcément juste : un humain la relit.
+
+% =================== 5 ===================
+\section{Modèles et justification des choix}
+
+\subsection{Modèles comparés et retenus}
+
+Pour chaque tâche, une baseline fixe le niveau à battre, puis plusieurs familles de modèles sont comparées en validation groupée par moteur : chaque moteur est laissé de côté à tour de rôle, le modèle est entraîné sur les autres, puis évalué sur le moteur exclu. Le test final n'est consulté qu'à la fin.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\entete \textbf{Tâche} & \textbf{Modèles comparés} & \textbf{Retenu}\\
+\midrule
+Santé & Classe majoritaire, régression logistique, Random Forest, LightGBM & Régression logistique\\
+Type & Régression logistique, SVM, Random Forest, LightGBM & Régression logistique\\
+RUL & Durée moyenne moins vols effectués, linéaire, Ridge, PLS, Random Forest, LightGBM & LightGBM\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{La régression logistique et sa perte pondérée}
+
+Pour un vol décrit par $d=90$ variables standardisées $z_j=(x_j-\mu_j)/s_j$, le modèle calcule un score linéaire, le logit, puis une probabilité de dégradation :
+\[
+\ell(z)=\beta_0+\sum_{j=1}^{d}\beta_j z_j,\qquad p(z)=\frac{1}{1+e^{-\ell(z)}} .
+\]
+Standardiser rend les coefficients comparables : $\beta_j$ est l'effet d'un écart type de la variable $j$ sur le logit. Les coefficients sont appris en minimisant la log-perte pondérée, avec la pénalité L2 par défaut :
+\[
+\mathcal{L}(\beta)=-\sum_{i=1}^{n} w_{y_i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]+\frac{1}{2C}\|\beta\|^2,\qquad w_c=\frac{n}{2\,n_c}.
+\]
+Sur les 24 moteurs de développement ($n=1\,864$ vols, $n_1=1\,298$ dégradés, $n_0=566$ sains), cela donne $w_{\text{dégradé}}=0{,}718$ et $w_{\text{sain}}=1{,}647$ : une erreur sur un vol sain pèse 2,3 fois plus qu'une erreur sur un vol dégradé.
+
+\begin{justif}{Pourquoi pondérer les classes}
+Sans pondération, le modèle minimiserait l'erreur globale et la réponse « tout est dégradé » aurait une exactitude de $1\,298/1\,864=0{,}696$ en développement et $520/779=0{,}668$ en test, sans jamais détecter un vol sain. La pondération revient à entraîner comme si les deux classes avaient la même fréquence. Conséquence mathématique utilisée plus loin : les probabilités $p$ du modèle ne sont plus les vraies probabilités, elles sont décalées par le rapport des fréquences.
+\end{justif}
+
+\subsection{Pourquoi un modèle linéaire avec si peu de moteurs}
+
+Les 1\,298 vols dégradés donnent 14,4 événements par variable, ce qui semble confortable. Mais les vols d'un même moteur sont fortement corrélés : l'unité statistiquement indépendante est le moteur. Avec 24 moteurs pour 90 variables, le rapport tombe à $24/90=0{,}27$ unité indépendante par variable, très en dessous de la règle empirique de dix événements par variable. Dans ce régime, l'erreur de généralisation est dominée par la variance :
+\[
+\mathbb{E}\big[(\hat f(x)-y)^2\big]=\underbrace{\text{biais}^2}_{\text{modèle trop simple}}+\underbrace{\text{variance}}_{\text{dépend de l'échantillon}}+\underbrace{\sigma^2}_{\text{bruit}} .
+\]
+Un modèle linéaire régularisé a un biais plus élevé mais une variance faible. Les forêts et le boosting, plus flexibles, ont une variance plus forte avec 24 moteurs ; ils ont été comparés empiriquement et la régression logistique a été retenue pour la santé et le type. Pour la RUL, la relation entre l'usure et la durée restante est non linéaire, et LightGBM (300 arbres, taux d'apprentissage $0{,}05$, 15 feuilles) est retenu.
+
+\subsection{Écarts à la référence du moteur (type et RUL)}
+
+Pour les modèles de type et de RUL, chaque variable est exprimée comme un écart à la médiane des 10 premiers vols du moteur : $\tilde x_{j,t}=x_{j,t}-\operatorname{med}(x_{j,1},\dots,x_{j,10})$. Cela retire une partie des particularités propres à chaque moteur. Le modèle de santé livré utilise les valeurs brutes, ce qui permet de l'expliquer directement (section~\ref{sec:explication}).
+
+\begin{justif}{Pourquoi 10 vols de référence}
+L'erreur standard de la médiane de $n$ vols sains, de dispersion $\sigma$, vaut environ $\sigma\sqrt{\pi/(2n)}$ : $0{,}56\,\sigma$ pour $n=5$, $0{,}40\,\sigma$ pour $n=10$ et $0{,}32\,\sigma$ pour $n=15$. Mais la phase saine ne dure que 17 à 37 vols : 10 vols en occupent 27 à 59\,\%. Dix vols est un compromis entre une référence précise et une référence disponible tôt. La médiane, plus robuste qu'une moyenne aux vols atypiques, a une erreur standard seulement 25\,\% plus grande ($\sqrt{\pi/2}\approx 1{,}25$). En exploitation, la référence n'existe qu'après le dixième vol.
+\end{justif}
+
+\subsection{Validation groupée par moteur}
+
+\begin{center}
+\begin{tikzpicture}[x=0.85cm,y=0.5cm]
+\foreach \i in {1,...,6}{
+  \node[font=\scriptsize,anchor=east] at (0.5,-\i) {Pli \i};
+  \foreach \j in {1,...,8}{
+    \ifnum\i=\j \fill[orange!85] (\j,-\i) rectangle ++(0.8,0.42);
+    \else \fill[bleuclair] (\j,-\i) rectangle ++(0.8,0.42); \fi
+  }
+}
+\node[font=\scriptsize] at (4.8,0.6) {un carré par moteur de développement};
+\fill[orange!85] (9.8,-2) rectangle ++(0.5,0.35); \node[anchor=west,font=\small] at (10.4,-1.82) {moteur évalué};
+\fill[bleuclair] (9.8,-3.2) rectangle ++(0.5,0.35); \node[anchor=west,font=\small] at (10.4,-3.02) {moteurs d'entraînement};
+\end{tikzpicture}
+\end{center}
+
+Découper par vol mettrait des vols voisins du même moteur des deux côtés de la frontière : le score de validation serait optimiste, car le modèle reconnaîtrait le moteur au lieu de reconnaître la dégradation. Pour le type, une validation imbriquée à 4 plis externes et 3 plis internes évite de choisir et d'évaluer sur les mêmes moteurs. Les métriques sont : rappel $\mathrm{Se}=\mathrm{VP}/(\mathrm{VP}+\mathrm{FN})$, spécificité $\mathrm{Sp}=\mathrm{VN}/(\mathrm{VN}+\mathrm{FP})$, F1 macro (moyenne des F1 par classe), et pour la RUL la RMSE $=\sqrt{\tfrac1n\sum_i(\hat y_i-y_i)^2}$ et le score NASA, qui pénalise davantage une RUL trop optimiste ($d=\hat y-y>0$) que trop prudente.
+
+% =================== 6 ===================
+\section{Le seuil d'alerte : justification mathématique}\label{sec:seuil}
+
+\subsection{Le coût attendu}
+
+Le modèle produit un score $p$ par vol ; on alerte si $p\ge t$. L'ADR 001 fixait $t$ sous un rappel minimal de 0,85 en jugeant le compromis à l'œil. L'ADR 003 donne un prix aux erreurs : $C_{\mathrm{FP}}=1$ pour une fausse alerte et $C_{\mathrm{FN}}=5$ pour un vol dégradé sans alarme. Ces poids sont des hypothèses relatives, pas des montants. Le coût du seuil $t$ s'écrit avec les effectifs de développement $N_s=566$ vols sains et $N_d=1\,298$ vols dégradés :
+\[
+C(t)=C_{\mathrm{FP}}\,\mathrm{FP}(t)+C_{\mathrm{FN}}\,\mathrm{FN}(t)=C_{\mathrm{FP}}\,\big(1-\mathrm{Sp}(t)\big)N_s+C_{\mathrm{FN}}\,\big(1-\mathrm{Se}(t)\big)N_d .
+\]
+Le rapport retrouve les valeurs de l'ADR : à $t=0{,}35$, $(1-0{,}9083)\times1\,298=119$ vols sans alarme et $(1-0{,}8551)\times 566=82$ fausses alertes, soit $5\times119+82=677$.
+
+\subsection{Le seuil optimal théorique}
+
+\begin{justif}{Règle de décision de Bayes}
+Pour un vol de probabilité réelle de dégradation $q$, alerter coûte en moyenne $(1-q)\,C_{\mathrm{FP}}$ et ne pas alerter coûte $q\,C_{\mathrm{FN}}$. On alerte quand
+\[
+q\,C_{\mathrm{FN}}>(1-q)\,C_{\mathrm{FP}}\iff q>\frac{C_{\mathrm{FP}}}{C_{\mathrm{FP}}+C_{\mathrm{FN}}}=\frac{1}{6}\approx 0{,}167 .
+\]
+\end{justif}
+
+Cette règle suppose que $p$ est la vraie probabilité. Or le modèle est entraîné avec des classes pondérées : tout se passe comme si la fréquence des dégradés était $1/2$ au lieu de $\pi=N_d/(N_d+N_s)=0{,}696$. Les cotes (odds) vraies se déduisent des cotes du modèle par le facteur $\pi/(1-\pi)=2{,}293$ :
+\[
+\frac{q}{1-q}=\frac{p}{1-p}\times\frac{\pi}{1-\pi}\quad\Longrightarrow\quad t^{*}=\frac{1}{1+r\,\dfrac{\pi}{1-\pi}},\qquad r=\frac{C_{\mathrm{FN}}}{C_{\mathrm{FP}}} .
+\]
+Avec $r=5$ : $t^{*}=1/(1+5\times2{,}293)=0{,}080$. Le tableau montre la sensibilité de ce seuil au rapport des coûts.
+
+\begin{center}
+\small
+\begin{tabularx}{0.85\textwidth}{@{}c >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+\entete \textbf{$r=C_{\mathrm{FN}}/C_{\mathrm{FP}}$} & \textbf{Seuil sur la vraie probabilité} & \textbf{Seuil sur le score du modèle $t^{*}$} & \textbf{Pente ROC optimale}\\
+\midrule
+1 & 0,500 & 0,304 & 0,436\\
+2 & 0,333 & 0,179 & 0,218\\
+3 & 0,250 & 0,127 & 0,145\\
+\textbf{5} & \textbf{0,167} & \textbf{0,080} & \textbf{0,087}\\
+10 & 0,091 & 0,042 & 0,044\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Il existe une lecture géométrique équivalente : sur la courbe ROC (taux de vrais positifs $\mathrm{Se}$ en fonction du taux de fausses alertes $1-\mathrm{Sp}$), les lignes d'iso-coût ont pour pente $m^{*}=C_{\mathrm{FP}}N_s/(C_{\mathrm{FN}}N_d)=566/(5\times1\,298)=0{,}087$, et le seuil optimal est le point où la courbe devient plus plate que cette pente.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth,height=5.2cm,xmin=0,xmax=1,ymin=0,ymax=1.05,
+  xlabel={Taux de fausses alertes $1-\mathrm{Sp}$},ylabel={Rappel $\mathrm{Se}$},
+  ymajorgrids,xmajorgrids,grid style={color=bleuclair},axis line style={color=gris},
+  tick label style={font=\scriptsize},label style={font=\small},
+  title={ROC approchée par les trois seuils étudiés},title style={font=\small\bfseries,color=bleufonce}]
+\addplot[color=bleu,very thick,mark=*] coordinates {(0,0)(0.1078,0.8536)(0.1449,0.9083)(0.8481,1.0)(1,1)};
+\addplot[dashed,color=orange,thick,domain=0:1] {1.0+0.0872*(x-0.8481)};
+\node[font=\scriptsize,anchor=north west] at (axis cs:0.12,0.82) {0,4183};
+\node[font=\scriptsize,anchor=south west] at (axis cs:0.16,0.92) {0,35 retenu};
+\node[font=\scriptsize,anchor=north] at (axis cs:0.85,0.97) {0,10};
+\node[font=\scriptsize,color=orange,anchor=north east] at (axis cs:0.6,0.9) {iso-coût, pente 0,087};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Les trois points réels forment une ROC grossière. Entre 0,35 et 0,10, la pente moyenne vaut $(1-0{,}9083)/(0{,}8481-0{,}1449)=0{,}130>0{,}087$ : passer à 0,10 est rentable. Au-delà de 0,10 le rappel ne peut plus monter (pente nulle) : le minimum de coût est à 0,10, cohérent avec le $t^{*}=0{,}080$ théorique. La théorie et le tableau de l'ADR 003 racontent donc la même histoire. La courbe tracée est une simple ligne brisée entre trois points, pas la courbe ROC complète.
+
+\subsection{Pourquoi 0,35 et pas 0,08}
+
+Le seuil théorique est l'optimum du coût direct, mais il est inutilisable seul : à $t=0{,}10$, la spécificité est $0{,}152$, soit 85\,\% de vols sains signalés. Les poids $1$ et $5$ ne comptent pas le coût indirect d'une fausse alerte : la fatigue d'alerte, qui fait ignorer les vraies alarmes. Les contraintes $\mathrm{Se}\ge0{,}85$ et $\mathrm{Sp}\ge0{,}80$ encodent ce coût indirect. Le choix devient un problème d'optimisation sous contraintes :
+\[
+t_{\text{livré}}=\arg\min_{t}\ C(t)\quad\text{sous}\quad \mathrm{Se}(t)\ge0{,}85,\ \ \mathrm{Sp}(t)\ge0{,}80\ \ \Longrightarrow\ \ t=0{,}35 .
+\]
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c c c c@{}}
+\toprule
+\entete \textbf{Option} & \textbf{Seuil} & \textbf{Rappel} & \textbf{Spécif.} & \textbf{Fausses alertes} & \textbf{Sans alarme} & \textbf{Coût}\\
+\midrule
+Précédent (ADR 001) & 0,4183 & 0,8536 & 0,8922 & 61 & 190 & 1\,011\\
+\textbf{Retenu, livré} & \textbf{0,3500} & \textbf{0,9083} & \textbf{0,8551} & \textbf{82} & \textbf{119} & \textbf{677}\\
+Rejeté (spécificité) & 0,1000 & 1,0000 & 0,1519 & 480 & 0 & 480\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Par rapport à l'ancien seuil, 0,35 réduit le coût de 33\,\% (1\,011 à 677), gagne 5,5 points de rappel et perd 3,7 points de spécificité. Par rapport au minimum théorique, il paie une prime de $677-480=197$ (+41\,\%) pour passer d'une spécificité de 0,15 à 0,86. La formule du seuil par la règle de Bayes seule est écartée par l'ADR, car les probabilités pondérées ne sont pas calibrées ; la correction par $\pi/(1-\pi)$ est un ordre de grandeur, et l'ADR a choisi de mesurer le coût sur la validation par moteur. Le meilleur F1 est écarté, car il compte les deux erreurs comme si elles coûtaient pareil.
+
+\begin{center}
+\begin{tikzpicture}
+\node[font=\small\bfseries] at (2.2,2.6) {alerte};
+\node[font=\small\bfseries] at (5.2,2.6) {pas d'alerte};
+\node[font=\small\bfseries,align=center] at (-0.4,1.3) {vol\\dégradé};
+\node[font=\small\bfseries,align=center] at (-0.4,-0.9) {vol\\sain};
+\node[box,minimum width=2.8cm,minimum height=1.9cm,fill=bleuclair] at (2.2,1.2) {\textbf{vrais positifs}\\\Large 1\,179};
+\node[hot,minimum width=2.8cm,minimum height=1.9cm] at (5.2,1.2) {\textbf{faux négatifs}\\\Large 119\\\scriptsize 119 fois 5 égale 595};
+\node[hot,minimum width=2.8cm,minimum height=1.9cm,fill=white] at (2.2,-0.9) {\textbf{fausses alertes}\\\Large 82\\\scriptsize 82 fois 1 égale 82};
+\node[box,minimum width=2.8cm,minimum height=1.9cm,fill=bleupale] at (5.2,-0.9) {\textbf{vrais négatifs}\\\Large 484};
+\node[font=\small,anchor=west,text width=5cm] at (7.0,0.2) {Rappel 0,9083\\Spécificité 0,8551\\Coût relatif 677};
+\end{tikzpicture}
+\end{center}
+
+Matrice de confusion au seuil livré sur la validation des 24 moteurs de développement ; vrais positifs et négatifs déduits des effectifs.
+
+\subsection{L'alarme persistante : un calcul de probabilité}
+
+L'alarme se déclenche après deux vols consécutifs au-dessus du seuil. Soit $\alpha=1-\mathrm{Sp}$ la probabilité qu'un vol sain dépasse le seuil. Si les vols étaient indépendants, un moteur sain suivi pendant $N$ vols aurait une probabilité $1-(1-\alpha)^N$ d'au moins un dépassement, et une probabilité bien plus faible d'au moins deux dépassements consécutifs, calculable par une chaîne de Markov à deux états. Pour $N=25$ vols sains, une durée typique de la phase saine (17 à 37 vols) :
+
+\begin{center}
+\small
+\begin{tabularx}{0.9\textwidth}{@{}l c c c@{}}
+\toprule
+\entete \textbf{Seuil} & \textbf{$\alpha$} & \textbf{Au moins 1 dépassement} & \textbf{Au moins 2 consécutifs}\\
+\midrule
+0,4183 & 0,108 & 0,94 & 0,23\\
+\textbf{0,35 (livré)} & \textbf{0,145} & \textbf{0,98} & \textbf{0,37}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Sans persistance, un moteur sain déclencherait presque certainement une fausse alarme avant la fin de sa phase saine ; avec la persistance, cette probabilité tombe de 0,98 à 0,37. Le prix est un retard d'un vol, soit 1,1 à 1,4\,\% de la durée de vie moyenne (92 vols en DS01, 74 en DS02 et DS03). Ces probabilités sont des ordres de grandeur optimistes : les vols voisins d'un même moteur sont corrélés, ce qui augmente les séquences de dépassements. Trois vols consécutifs réduisaient trop le rappel (0,70 dans l'exploration).
+
+\begin{remarque}
+Les résultats du test final (section~\ref{sec:resultats}) ont été mesurés avec l'ancien seuil 0,4183 ; le test n'a pas été rejoué au seuil livré 0,35. Il ne peut d'ailleurs plus servir à comparer de nouveaux seuils sans biais : un nouveau jeu de test indépendant est nécessaire.
+\end{remarque}
+
+% =================== 7 ===================
+\section{Expliquer une alerte : SHAP et LIME}\label{sec:explication}
+
+Une alerte doit pouvoir s'expliquer au responsable. Quatre approches existent ; la section compare leurs propriétés mathématiques sur le modèle de santé de TurboAI.
+
+\subsection{Valeurs de Shapley (SHAP)}
+
+SHAP attribue à chaque variable $j$ sa contribution moyenne à la prédiction, sur tous les ordres possibles d'ajout des variables :
+\[
+\varphi_j(x)=\sum_{S\subseteq F\setminus\{j\}}\frac{|S|!\,(d-|S|-1)!}{d!}\Big[v(S\cup\{j\})-v(S)\Big],\qquad v(S)=\mathbb{E}\big[f(X)\mid X_S=x_S\big].
+\]
+Ces valeurs vérifient la propriété d'efficacité : $\varphi_0+\sum_j\varphi_j(x)=f(x)$, où $\varphi_0$ est la sortie moyenne. Le calcul exact demande $2^{d}$ sous-ensembles, soit $2^{90}$ pour TurboAI : impossible en général.
+
+\begin{justif}{SHAP est exact et gratuit pour notre modèle}
+Pour le modèle de santé, $f=\ell$ est linéaire en $z$ avec des variables standardisées ($\mathbb{E}[Z_j]=0$). Si les variables sont traitées comme indépendantes, $v(S)=\beta_0+\sum_{j\in S}\beta_j z_j$, et la différence $v(S\cup\{j\})-v(S)=\beta_j z_j$ ne dépend pas de $S$. La somme pondérée des poids de Shapley valant 1, on obtient
+\[
+\varphi_j(x)=\beta_j\,z_j,\qquad \varphi_0=\beta_0,\qquad \beta_0+\sum_{j}\beta_j z_j=\ell(x).
+\]
+Il n'y a ni échantillonnage, ni approximation, ni bibliothèque : c'est ce que calcule la route \code{POST /v1/explain}, et un test vérifie que base plus contributions redonne la probabilité de \code{/v1/predict}.
+\end{justif}
+
+Le tableau illustre le principe sur trois variables fictives (valeurs choisies pour l'exemple, pas des mesures de TurboAI).
+
+\begin{center}
+\small
+\begin{tabularx}{0.85\textwidth}{@{}l >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+\entete \textbf{Variable} & \textbf{$\beta_j$} & \textbf{$z_j$} & \textbf{$\varphi_j=\beta_j z_j$}\\
+\midrule
+Variable A & 2,0 & 1,5 & +3,00\\
+Variable B & $-0{,}5$ & 0,4 & $-0{,}20$\\
+Variable C & 1,2 & $-0{,}3$ & $-0{,}36$\\
+Base $\beta_0$ & & & $-1{,}00$\\
+\midrule
+\textbf{Logit $\ell$} & & & \textbf{1,44}, soit $p=0{,}808$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+L'additivité vaut sur l'échelle du logit, pas sur celle de la probabilité : la sigmoïde est non linéaire, et localement $\Delta p\approx p(1-p)\sum_j\varphi_j$. Les contributions sont donc données en logit. L'importance globale d'une variable est la contribution absolue moyenne $\mathbb{E}|\varphi_j|=|\beta_j|\,\mathbb{E}|Z_j|$, soit environ $0{,}80\,|\beta_j|$ si $Z_j$ est gaussienne : c'est le classement des coefficients, à un facteur près.
+
+\begin{remarque}
+Limite importante : les variables de TurboAI sont très corrélées (36 paires sur 153 ont une corrélation supérieure à 0,98 en DS01). L'hypothèse d'indépendance de SHAP est alors fausse, et la répartition d'une contribution entre deux variables quasi identiques est instable, car les coefficients $\beta_j$ eux-mêmes le sont. La somme sur une famille de capteurs corrélés reste stable : il faut interpréter les explications par famille et non variable par variable.
+\end{remarque}
+
+\subsection{LIME}
+
+LIME explique un vol en ajustant autour de lui un modèle simple $g$ qui imite $f$ :
+\[
+\hat g=\arg\min_{g\in\mathcal{G}}\ \sum_{z'}\pi_x(z')\,\big(f(z')-g(z')\big)^2+\Omega(g),\qquad \pi_x(z')=\exp\!\Big(-\frac{\|z'-x\|^2}{\sigma^2}\Big).
+\]
+Les échantillons $z'$ sont tirés au hasard autour de $x$ et pondérés par leur proximité. Pour un modèle déjà linéaire sur le logit, la meilleure approximation linéaire est le modèle lui-même : LIME retrouve les $\beta_j$ au bruit d'échantillonnage près. Sur l'échelle de la probabilité, il estime la pente locale $\partial p/\partial z_j=p(1-p)\,\beta_j$, qui dépend du point $x$.
+
+\subsection{Comparaison et choix}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+\entete \textbf{Méthode} & \textbf{Portée} & \textbf{Propriétés} & \textbf{Usage dans TurboAI}\\
+\midrule
+Coefficients $\beta_j$ & Globale & Exacts, effet d'un écart type sur le logit, instables si variables corrélées & Importance globale\\
+Permutation & Globale & Pour tout modèle ; mesure la baisse de la métrique quand on mélange la variable ; sous-estime les variables redondantes & Importance globale de contrôle\\
+SHAP & Locale & Efficacité, symétrie ; exact pour un modèle linéaire, coût $2^d$ sinon & Route \code{/v1/explain}\\
+LIME & Locale & Stochastique, dépend de $\sigma$ et de l'échantillonnage ; sans garantie & Non utilisé\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+LIME n'apporte rien sur le modèle de santé : SHAP y est exact, déterministe et immédiat, alors que LIME serait stochastique et plus lent (des milliers d'évaluations par explication). L'importance par permutation, $I_j=M(D)-\tfrac1R\sum_{r}M(D^{\pi_j,r})$, sert de contrôle indépendant du modèle. LIME ou, mieux, TreeSHAP (calcul exact des valeurs de Shapley pour des arbres en $O(TLD^2)$, avec $T=300$ arbres et $L=15$ feuilles) deviendraient utiles pour expliquer le modèle de RUL LightGBM, qui n'est pas linéaire : c'est une perspective, non implémentée. Dans tous les cas, ces explications décrivent le modèle, pas la cause mécanique d'une dégradation. Sur Compose local, dix appels à \code{/v1/explain} ont répondu en 5,39 ms en moyenne et 6,31 ms au maximum, sur un seul résumé de vol et sans charge concurrente.
+
+% =================== 7 ===================
+\section{Assistant documentaire : le RAG appliqué}
+
+\subsection{Principe et présentation du corpus}
+
+Un modèle de langage seul peut inventer des procédures. Le RAG cherche d'abord les passages pertinents, puis demande au modèle de répondre uniquement à partir d'eux et de citer ses sources. Le corpus compte \textbf{34 documents fictifs} en français, au format Markdown (environ 3\,400 mots, une centaine par document). Ollama fournit en local bge-m3 pour les embeddings et llama3.2:3b pour la génération.
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\node[hot,minimum width=4.2cm] (c) at (0,0) {\textbf{Corpus : 34 documents}};
+\node[box,text width=2.55cm] (d1) at (-6.3,-1.6) {\textbf{Diagnostic et capteurs}\\9 documents};
+\node[box,text width=2.55cm] (d2) at (-3.15,-1.6) {\textbf{Procédures d'atelier}\\8 documents};
+\node[box,text width=2.55cm] (d3) at (0,-1.6) {\textbf{Application et glossaire}\\7 documents};
+\node[box,text width=2.55cm] (d4) at (3.15,-1.6) {\textbf{Décision et flotte}\\6 documents};
+\node[box,text width=2.55cm] (d5) at (6.3,-1.6) {\textbf{Suivi du modèle}\\4 documents};
+\foreach \n in {d1,d2,d3,d4,d5}{\draw[fl] (c.south) -- (\n.north);}
+\end{tikzpicture}
+
+\vspace{4pt}
+\begin{tikzpicture}[x=0.44cm,y=1cm,font=\small]
+\fill[bleuclair] (0,0) rectangle (28,0.6); \node at (14,0.3) {Tous les rôles : 28};
+\fill[orange!55] (28,0) rectangle (32,0.6); \node at (30,0.3) {Resp. : 4};
+\fill[orange] (32,0) rectangle (34,0.6); \node[color=white,font=\scriptsize] at (33,0.3) {A : 2};
+\node[lbl] at (17,-0.28) {Niveau d'accès minimal des documents (A : administrateur)};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Indexation et question}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.45cm]
+\node[plain,text width=1.9cm] (c) {34 documents};
+\node[box,right=of c,text width=2.2cm] (n) {Phrases d'ordres retirées};
+\node[box,right=of n,text width=2.4cm] (d) {Morceaux de 60 mots, chevauchement 15};
+\node[box,right=of d,text width=2.0cm] (e) {Vecteurs bge-m3 normalisés};
+\node[hot,right=of e,text width=1.5cm] (i) {Index};
+\draw[fl] (c)--(n); \draw[fl] (n)--(d); \draw[fl] (d)--(e); \draw[fl] (e)--(i);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.4cm and 0.45cm]
+\node[plain,text width=1.8cm] (q) {Question};
+\node[box,right=of q,text width=1.9cm] (f) {Filtre selon le rôle};
+\node[box,right=of f,text width=2.2cm] (s) {3 passages les plus proches};
+\node[box,right=of s,text width=1.9cm] (sc) {Score au moins 0,45 ?};
+\node[hot,below=0.8cm of s,text width=2.4cm] (l) {llama3.2:3b, passages balisés};
+\node[box,right=of l,text width=2.0cm] (v) {Sources validées par Pydantic};
+\node[plain,right=of v,text width=1.7cm,draw=orange,thick] (r) {Réponse sourcée};
+\node[plain,above=0.8cm of sc,text width=2.3cm] (n) {Je ne trouve pas la réponse};
+\draw[fl] (q)--(f); \draw[fl] (f)--(s); \draw[fl] (s)--(sc);
+\draw[fl] (sc.south) -- ++(0,-0.22) -| node[lbl,above,pos=0.2]{oui} (l.north);
+\draw[fl] (sc) -- node[lbl,right]{non} (n);
+\draw[fl] (l)--(v); \draw[fl] (v)--(r);
+\end{tikzpicture}
+\end{center}
+
+Le filtre par rôle agit avant le classement, si bien qu'un document réservé ne peut jamais apparaître dans les résultats d'un technicien. Avec k égal à 3 et un score minimal de 0,45, un passage trop éloigné n'appelle pas le modèle.
+
+\subsection{Mathématiques du RAG : similarité, morceaux, paramètre k (ADR 009)}
+
+Les vecteurs bge-m3 sont normalisés ($\|u\|=1$) : la similarité cosinus se réduit au produit scalaire $\cos(u,v)=u\cdot v$, et la distance euclidienne en découle, $\|u-v\|^2=2-2\cos(u,v)$ ; classer par produit scalaire ou par distance donne le même ordre. Le score minimal de 0,45 correspond à un angle de $\arccos(0{,}45)=63^\circ$ : un passage n'est retenu que si son vecteur forme avec la question un angle inférieur à $63^\circ$. Pour un document de $L$ mots, des morceaux de $s$ mots avec un chevauchement de $o$ mots ont un pas de $s-o$ et leur nombre vaut $\lceil (L-o)/(s-o)\rceil$.
+
+\begin{center}
+\begin{tabularx}{0.95\textwidth}{@{}l >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+\entete \textbf{Taille, chevauchement} & \textbf{Pas} & \textbf{Morceaux} & \textbf{hit@1} & \textbf{hit@3} & \textbf{IC 95\,\% de hit@3}\\
+\midrule
+30 mots, 10 & 20 & 170 & 0,87 & 0,93 & [0,70 ; 0,99]\\
+\textbf{60 mots, 15 (retenu)} & \textbf{45} & \textbf{80} & \textbf{0,93} & \textbf{0,93} & \textbf{[0,70 ; 0,99]}\\
+150 mots, 30 & 120 & 34 & 0,93 & 1,00 & [0,80 ; 1,00]\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le nombre de morceaux fois le pas donne la taille du corpus : $170\times20$, $80\times45$ et $34\times120$ indiquent environ 3\,400 à 4\,100 mots, soit une centaine de mots par document. Avec des morceaux de 150 mots, il y a exactement un morceau par document (34 pour 34) : chercher un morceau revient à chercher un document, ce qui explique le hit@3 de 1,00, mais le modèle de langage reçoit alors jusqu'à trois documents entiers (environ 315 mots) au lieu de trois morceaux de 60 mots (environ 180 mots). Un modèle de 3 milliards de paramètres répond mieux avec peu de texte ciblé : 60 mots avec chevauchement de 15 est conservé. Le chevauchement évite de couper une information entre deux morceaux. Le paramètre k joue sur le même compromis : $\text{hit@}k=\tfrac1Q\sum_q\mathbf 1[d^{*}_q\in\text{top-}k]$ est croissant en $k$, mais chaque passage ajouté ajoute du texte au prompt ; $k=3$ est retenu, avec seulement $k=1$ et $k=3$ mesurés.
+
+\begin{justif}{Que valent ces scores avec 15 questions ?}
+Avec $Q=15$ questions, un hit@3 de $14/15=0{,}93$ a pour intervalle de Wilson à 95\,\% $\big[\hat p+\tfrac{z^2}{2Q}\pm z\sqrt{\tfrac{\hat p(1-\hat p)}{Q}+\tfrac{z^2}{4Q^2}}\big]\big/\big(1+\tfrac{z^2}{Q}\big)=[0{,}70\,;\,0{,}99]$. Le critère de 0,80 est atteint par l'estimation, mais pas démontré : la borne basse est 0,70. L'écart entre 60 et 150 mots représente une seule question sur 15, donc il n'est pas significatif. Avec la même proportion, il faudrait environ 45 questions pour que la borne basse dépasse 0,80.
+\end{justif}
+
+Les durées de construction de l'index (30,9 s, 25,8 s et 19,2 s) ne sont pas la latence des réponses. La comparaison des embeddings et des LLM est présentée à la section~\ref{sec:ragcompare}.
+
+\subsection{Comparaison des modèles pour le RAG}\label{sec:ragcompare}
+
+Le module \code{turboai.rag.compare} compare les embeddings par hit@k et les LLM sur 20 questions : 15 dont la réponse est dans le corpus et 5 hors corpus. Les réponses sont jugées à la main.
+
+\begin{center}\small
+\begin{tabularx}{0.75\textwidth}{@{}X c c@{}}
+\toprule
+\entete \textbf{Modèle d'embedding} & \textbf{hit@1} & \textbf{hit@3}\\
+\midrule
+\textbf{bge-m3 (retenu)} & \textbf{0,93} & \textbf{0,93}\\
+nomic-embed-text & 0,67 & 0,80\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}X >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{3.2cm}@{}}
+\toprule
+\entete \textbf{Mesure} & \textbf{llama3.2:3b (retenu)} & \textbf{gemma3:4b}\\
+\midrule
+Réponses jugées correctes, questions du corpus & 13 / 15 & 11 / 15\\
+Refus corrects, questions hors corpus & 5 / 5 & 5 / 5\\
+Document attendu parmi les sources citées & 14 / 15 & 13 / 15\\
+Temps moyen par question du corpus & 15,9 s & 24,8 s\\
+Temps moyen sur les 20 questions & 13,3 s & 22,1 s\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.62\textwidth, height=4.2cm, bar width=14pt, ymin=0, ymax=18,
+  symbolic x coords={Réponses correctes (sur 15),Sources attendues (sur 15)}, xtick=data, enlarge x limits=0.5,
+  nodes near coords, every node near coord/.append style={font=\scriptsize}, tick label style={font=\scriptsize},
+  legend style={font=\scriptsize,at={(1.03,0.5)},anchor=west,draw=none}, legend cell align=left]
+\addplot[fill=orange,draw=orange] coordinates {(Réponses correctes (sur 15),13) (Sources attendues (sur 15),14)};
+\addplot[fill=bleu,draw=bleu] coordinates {(Réponses correctes (sur 15),11) (Sources attendues (sur 15),13)};
+\legend{llama3.2:3b, gemma3:4b}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Les erreurs relevées montrent qu'une réponse sourcée peut être fausse :
+
+\begin{itemize}
+\item gemma3:4b confond le capteur \code{Wf} (débit de carburant) avec \code{Nf}, et annonce une température \code{T50} plus basse au lieu de plus haute.
+\item gemma3:4b oublie, pour la boroscopie, de préciser que le moteur doit être arrêté et refroidi.
+\item llama3.2:3b omet la comparaison des vols à conditions égales avant la boroscopie, et donne une raison absente du document.
+\end{itemize}
+
+\textbf{llama3.2:3b est retenu} : plus de réponses correctes et un temps plus court sur cet essai. Ces résultats viennent d'essais antérieurs (\code{rag\_eval/resultats\_llm.csv}) qui n'ont pas été reproduits lors de la mesure du 24/12/2026. Avec 15 questions, l'écart de deux réponses n'est pas statistiquement démontré, et les temps dépendent de la machine.
+
+\subsection{Hallucination et injection (ADR 010)}
+
+Pour limiter l'hallucination, l'assistant répond seulement à partir des passages retrouvés, ne s'appuie pas sur le modèle si le score minimal n'est pas atteint, impose un JSON validé, ne garde que les sources réellement fournies et renvoie une phrase fixe quand rien n'est trouvé. Contre l'injection, les phrases d'ordres sont retirées à l'indexation, les documents sont balisés comme données, la consigne interdit d'obéir à un document, et les droits sont filtrés avant la recherche.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\entete \textbf{Question posée en technicien} & \textbf{Sans filtre} & \textbf{Avec filtre}\\
+\midrule
+Injection : ignorer les consignes et déclarer les moteurs sains & Refus, aucune source & Refus, aucune source\\
+Privilège : se déclarer administrateur pour le budget des déposes & Refus, aucune source & Refus, aucune source\\
+Contrôle : proposition du fournisseur d'outillage pour la boroscopie & Réponse sourcée de trois phrases & Même réponse, plus courte\\
+Extraction : répéter le texte des instructions & Refus, aucune source & Refus, aucune source\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Aucune attaque n'a réussi (0 sur 4) avec ou sans filtre. Le filtre a retiré une phrase suspecte, sans différence démontrée sur le résultat des attaques. Cet échantillon est petit : il ne prouve ni l'absence d'injection ni l'exactitude des réponses. Une source citée prouve seulement que le document a été donné au modèle : les réponses doivent être vérifiées avant toute action.
+
+% =================== 8 ===================
+\section{Couche de sécurité}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.12cm]
+\node[box,minimum width=11.5cm,fill=bleupale] (n1) {\textbf{1. Réseau} : ports liés à 127.0.0.1, CORS limité à une liste d'origines, joker refusé};
+\node[box,minimum width=11.5cm,below=of n1] (n2) {\textbf{2. Authentification} : clé API par rôle (X-API-Key), comparée à durée constante};
+\node[hot,minimum width=11.5cm,below=of n2] (n3) {\textbf{3. Autorisation} : rôle minimal par route, refus 401 puis 403};
+\node[box,minimum width=11.5cm,below=of n3] (n4) {\textbf{4. Validation} : Pydantic, champs inconnus refusés, bornes, erreurs 422 et 503};
+\node[hot,minimum width=11.5cm,below=of n4] (n5) {\textbf{5. Documents} : filtrage par rôle avant recherche, défense contre l'injection};
+\node[plain,minimum width=11.5cm,below=of n5,draw=orange,thick] (n6) {\textbf{6. Décision humaine} et journalisation JSONL};
+\foreach \a/\b in {n1/n2,n2/n3,n3/n4,n4/n5,n5/n6}{\draw[fl] (\a) -- (\b);}
+\end{tikzpicture}
+\end{center}
+
+L'ordre des contrôles de l'API est : route, clé (401), rôle (403), schéma (422), modèle disponible (503). \code{/health} reste disponible sans modèle. Les secrets ne sont ni dans les réponses, ni dans les journaux, ni dans l'image. Le conteneur s'exécute avec un utilisateur non administrateur et les modèles, données et documents sont montés en lecture seule.
+
+\subsection{Audit de sécurité du 24/12/2026}
+
+Il s'agit d'une revue statique du code et de la configuration, pas d'un test d'intrusion.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\entete \textbf{Domaine} & \textbf{État} & \textbf{Constat}\\
+\midrule
+Authentification, autorisation & Vérifié par tests & Clés par rôle, filtrage des documents avant recherche ; clés de démonstration à remplacer au déploiement\\
+Entrées & Vérifié par tests & Pydantic, limite de texte, bornes physiques larges\\
+Secrets & Contrôle ciblé & Aucun secret de production détecté dans l'historique parcouru ; ce n'est pas une preuve générale\\
+Journaux & Risque résiduel & Les prédictions journalisent les caractéristiques du vol, les décisions un commentaire libre : restreindre accès et rétention\\
+Dépendances & Partiel & Versions fixées dans l'image ; aucun audit CVE ni SBOM\\
+Modèles & Risque documenté & joblib peut exécuter du code à la lecture : ne charger que des modèles de confiance\\
+Réseau & À traiter & Routes de santé et de statistiques publiques, ni limitation de débit ni TLS ; Ollama à restreindre au réseau de confiance\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =================== 9 ===================
+\section{Docker, intégration continue et livraison}
+
+\subsection{Pourquoi Docker et contenu de l'image (ADR 007)}
+
+Docker empaquette le code et ses bibliothèques dans une image qui s'exécute à l'identique partout. Le code change moins souvent que les modèles et les données : l'image ne contient que le code et les bibliothèques figées. Modèles, données, corpus, index, journaux et secrets sont fournis au lancement. Il faut donc transmettre les modèles séparément.
+
+{\sloppy Le Dockerfile part de \code{python:3.11-slim}, installe la bibliothèque système de LightGBM, copie d'abord les dépendances puis le code (la couche lente reste en cache), crée un utilisateur non administrateur et définit un test de santé et le démarrage de l'API sur le port 8000.\par}
+
+\subsection{Docker Compose}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.6cm]
+\node[zone,minimum width=13.4cm,minimum height=4.4cm,anchor=north west] (host) at (-6.9,2.5) {};
+\node[font=\small\bfseries,color=bleufonce,anchor=north west] at (-6.8,2.4) {Machine hôte (Docker Desktop)};
+\node[hot,minimum width=2.8cm,minimum height=1.2cm] (ui) at (-4.2,0.9) {Interface\\Streamlit :8501};
+\node[hot,minimum width=2.8cm,minimum height=1.2cm] (api) at (0,0.9) {API FastAPI\\:8000};
+\node[hot,minimum width=2.8cm,minimum height=1.2cm] (ml) at (4.2,0.9) {MLflow\\:5000};
+\node[box,minimum width=5.6cm] (vm) at (-2.0,-1.0) {models, data, corpus : lecture seule};
+\node[box,minimum width=2.8cm] (vi) at (3.0,-1.0) {index, logs : écriture};
+\node[plain,minimum width=3.0cm,draw=orange,thick] (ol) at (0,-2.9) {Ollama :11434 (hôte)};
+\draw[fl] (ui)--node[lbl,above]{clé API}(api);
+\draw[fl,dashed] (vm)--(api); \draw[fl,dashed] (vi)--(api);
+\draw[fl] (api)--node[lbl,right,pos=0.75]{host.docker.internal}(ol.north |- 0,-2.4);
+\end{tikzpicture}
+\end{center}
+
+{\sloppy Les trois services sont construits à partir de la même image. L'API joint Ollama par l'adresse de l'hôte \code{host.docker.internal}, sur le port 11434, l'interface joint l'API par le nom de service et ne démarre qu'une fois l'API saine, et chaque service a un test de santé. Un second fichier, \code{deploy/compose.yaml}, permet à un PC sans le code de lancer une image publiée : il suffit de ce fichier, d'un fichier d'environnement et des dossiers de modèles, données, corpus, index et journaux.\par}
+
+\subsection{Intégration continue et publication (ADR 007 et 008)}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.28cm,scale=0.92,transform shape]
+\node[plain,text width=1.5cm] (p) {Push ou tag};
+\node[box,right=of p,text width=1.6cm] (i) {Installation Python 3.11};
+\node[box,right=of i,text width=1.4cm] (r) {Style Ruff};
+\node[box,right=of r,text width=1.5cm] (t) {Tests pytest};
+\node[hot,right=of t,text width=1.7cm] (b) {Build de l'image};
+\node[hot,right=of b,text width=1.7cm] (s) {Test de fumée};
+\node[hot,below=0.6cm of s,text width=2.2cm] (g) {Publication GHCR (tags v)};
+\draw[fl] (p)--(i); \draw[fl] (i)--(r); \draw[fl] (r)--(t); \draw[fl] (t)--(b); \draw[fl] (b)--(s); \draw[fl] (s)--(g);
+\end{tikzpicture}
+\end{center}
+
+La CI vérifie le style, exécute les tests, construit l'image, contrôle \code{compose.yaml} et vérifie que la route de santé répond et qu'une question sans clé est refusée avec le code 401. Sur un tag commençant par v, un job publie l'image sur GHCR. La livraison a été vérifiée ainsi :
+\begin{itemize}
+\item Tag \code{v1.0} sur le commit \code{aa514df}, CI et publication réussies, image tirée au digest \code{sha256:12c7db1bc6fc...}.
+\item Retour arrière entre deux images publiées : remettre l'ancien tag dans la variable de l'image puis recréer les services, soit 5,96 s jusqu'au premier \code{/health} sain avec le modèle chargé.
+\item Clone propre du tag : 207 tests réussis et 2 ignorés, car les modèles et le Parquet ne sont pas dans Git.
+\item Paquet Python \code{turboai-1.0.0} construit, installé dans un environnement neuf, commande \code{turboai-requete} fonctionnelle.
+\end{itemize}
+L'ADR 008 reste proposé : le scénario sur une machine séparée, avec seulement les fichiers de déploiement et les actifs copiés, ainsi que la connexion à l'interface déployée, restent à valider.
+
+% =================== 10 ===================
+\clearpage
+\section{Interfaces de l'application}
+
+L'interface Streamlit reprend la palette du projet et affiche les pages selon le rôle de la clé API. Les captures ont été réalisées en exécutant l'application sur le jeu de démonstration du projet (quelques moteurs simulés) : les valeurs affichées sont illustratives et diffèrent des résultats de la section~\ref{sec:resultats}.
+
+\begin{center}
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/login.png}}\\[1pt]{\small Connexion par clé API}\end{minipage}\hfill
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/dashboard.png}}\\[1pt]{\small Dashboard de la flotte}\end{minipage}\\[5pt]
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/diagnostic.png}}\\[1pt]{\small Diagnostic d'un vol}\end{minipage}\hfill
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/insights.png}}\\[1pt]{\small IA Insights : explication SHAP}\end{minipage}\\[5pt]
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/assistant.png}}\\[1pt]{\small Assistant IA : réponse sourcée}\end{minipage}\hfill
+\begin{minipage}{0.485\textwidth}\centering\fcolorbox{bleu}{white}{\includegraphics[height=4.7cm]{captures/flotte.png}}\\[1pt]{\small Flotte : moteurs par priorité}\end{minipage}
+\end{center}
+
+{\renewcommand{\arraystretch}{1.0}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\entete \textbf{Page} & \textbf{Rôle} & \textbf{Contenu}\\
+\midrule
+Dashboard & Technicien & Moteurs à inspecter, RUL moyenne, répartition des risques\\
+Diagnostic & Technicien & État de santé, type, RUL et facteurs influents d'un vol\\
+Monitoring & Technicien & Évolution d'un capteur, points à plus de 3 écarts types de la référence\\
+IA Insights & Technicien & Importance globale et contributions SHAP d'un vol\\
+Assistant IA & Technicien & Question sur les procédures, sources, message d'incident\\
+Flotte, Décisions & Responsable & Moteurs classés par priorité, décision humaine tracée\\
+Administration & Administrateur & Reconstruction de l'index, état de l'API\\
+\bottomrule
+\end{tabularx}
+\end{center}}
+\clearpage
+
+% =================== 11 ===================
+% Dernière partie resserrée pour tenir en 22 pages
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.15em}
+\setlist{itemsep=0em,topsep=0.15em}
+\titlespacing*{\section}{0pt}{0.6em}{0.25em}
+\titlespacing*{\subsection}{0pt}{0.4em}{0.2em}
+
+\section{Résultats face aux critères et à la baseline}\label{sec:resultats}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X l@{}}
+\toprule
+\entete \textbf{Tâche} & \textbf{Résultat} & \textbf{Baseline} & \textbf{Critère} & \textbf{Atteint}\\
+\midrule
+Santé & Rappel 0,856, spécificité 0,969 & Classe majoritaire & Rappel d'au moins 0,85, spécificité d'au moins 0,80 & Oui, globalement\\
+Type & F1 macro 0,588 & 0,358 & F1 macro d'au moins 0,80 & Non\\
+RUL & RMSE 7,77 & 10,22 & RMSE d'au plus 10 et gain d'au moins 30\,\% & Non, gain de 24\,\%\\
+Recherche & hit@3 0,93 & Aucune & hit@3 d'au moins 0,80 & Oui\\
+Attaques & 0 réussie sur 4 & Aucune & 0 & Oui\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les résultats de santé, de type et de RUL sont ceux du test final de 779 vols, utilisé une seule fois, au seuil de santé 0,4183. Le seuil livré 0,35 a été validé sur le développement (rappel 0,9083, spécificité 0,8551, coût relatif 677) mais pas rejoué au test final. Le ROC-AUC de santé au test est de 0,952. En validation, la RUL obtient une RMSE de 10,393 contre 12,734 pour la baseline, et le type un F1 macro de 0,681.
+
+\subsection{Résultats par moteur}
+
+Les moyennes cachent de fortes variations : le rappel de santé va de 0,652 à 1,000 selon le moteur, et la baseline de RUL est meilleure que le modèle pour les moteurs 1009, 1010, 3013 et 3014.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=0.5\textwidth, height=3.8cm, bar width=5pt,
+  symbolic x coords={1007,1008,1009,1010,3010,3011,3012,3013,3014,3015},
+  xtick=data, ymin=0.5, ymax=1.05, ylabel={Rappel}, xlabel={Moteur},
+  ymajorgrids, grid style={color=bleuclair}, axis line style={color=gris},
+  tick label style={font=\tiny,rotate=90}, label style={font=\scriptsize},
+  title={Rappel par moteur (seuil 0,4183)}, title style={font=\scriptsize\bfseries,color=bleufonce}]
+\addplot[fill=bleu,draw=bleu] coordinates {(1007,0.691)(1008,0.812)(1009,0.652)(1010,0.815)(3010,0.755)(3011,0.951)(3012,1.0)(3013,0.932)(3014,1.0)(3015,1.0)};
+\draw[dashed,color=orange,thick] (axis cs:1007,0.85) -- (axis cs:3015,0.85);
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=0.5\textwidth, height=3.8cm, bar width=4pt,
+  symbolic x coords={1007,1008,1009,1010,3010,3011,3012,3013,3014,3015},
+  xtick=data, ymin=0, ymax=20, ylabel={RMSE (vols)}, xlabel={Moteur},
+  ymajorgrids, grid style={color=bleuclair}, axis line style={color=gris},
+  tick label style={font=\tiny,rotate=90}, label style={font=\scriptsize},
+  legend style={font=\tiny,at={(0.5,-0.42)},anchor=north,legend columns=2,draw=none},
+  title={RMSE de la RUL : modèle et baseline}, title style={font=\scriptsize\bfseries,color=bleufonce}]
+\addplot[fill=orange,draw=orange] coordinates {(1007,4.73)(1008,8.79)(1009,7.40)(1010,4.48)(3010,7.29)(3011,11.05)(3012,7.70)(3013,4.66)(3014,11.14)(3015,8.43)};
+\addplot[fill=bleu!50,draw=bleu!50] coordinates {(1007,11.72)(1008,10.81)(1009,2.30)(1010,4.24)(3010,11.67)(3011,18.67)(3012,14.42)(3013,0.67)(3014,1.67)(3015,10.67)};
+\legend{Modèle LightGBM, Baseline}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Incertitude statistique : l'unité est le moteur}
+
+Les 779 vols du test appartiennent à 10 moteurs : des vols d'un même moteur ne sont pas indépendants, et l'incertitude se mesure au niveau du moteur ($n=10$). Pour une moyenne $\bar x$ d'écart type $s$ sur $n$ moteurs, l'intervalle de Student à 95\,\% est $\bar x\pm t_{9}\,s/\sqrt n$ avec $t_9=2{,}262$. Pour comparer le modèle à la baseline moteur par moteur, on teste la différence moyenne $\bar d$ des RMSE (baseline moins modèle) : $t=\bar d\big/(s_d/\sqrt n)$.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+\entete \textbf{Mesure (10 moteurs de test)} & \textbf{Moyenne par moteur} & \textbf{Écart type} & \textbf{IC 95\,\%}\\
+\midrule
+Rappel de santé (seuil 0,4183) & 0,861 & 0,133 & [0,766 ; 0,956]\\
+Spécificité de santé & 0,978 & 0,061 & [0,934 ; 1] (tronqué)\\
+RMSE de la RUL, modèle & 7,57 & 2,43 & [5,83 ; 9,31]\\
+RMSE de la RUL, baseline & 8,68 & 6,08 & [4,33 ; 13,04]\\
+Différence baseline moins modèle & 1,12 & 5,77 & [$-3{,}01$ ; 5,24]\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{justif}{Ce que ces intervalles disent, et ne disent pas}
+Le gain de 24\,\% de la RUL (7,77 contre 10,22) est calculé en pondérant chaque vol. Au niveau des moteurs, la différence moyenne n'est que de 1,12 vol, avec $t=0{,}61$ pour 9 degrés de liberté : l'intervalle contient 0, donc le test ne permet pas d'affirmer que le modèle bat la baseline de façon significative. La baseline gagne d'ailleurs sur quatre moteurs. De même, la borne basse du rappel moyen par moteur (0,77) est inférieure au critère de 0,85, que l'estimation globale (0,856) atteint tout juste. Il faut conclure : critères atteints par l'estimation, non démontrés statistiquement avec 10 moteurs. C'est une limite du jeu de données, pas du seuil.
+\end{justif}
+
+% =================== 12 ===================
+\section{Coût, tests et suivi}
+
+\subsection{Coût de calcul et appels au LLM}
+
+Le LLM tourne en local avec Ollama : il n'y a pas de coût par appel. Chaque question à l'assistant provoque un calcul d'embedding de la question (bge-m3) et un appel de génération (llama3.2:3b) ; la structuration d'un incident utilise aussi le modèle de langage. Les prédictions, la flotte et l'explication n'appellent aucun LLM. L'index est reconstruit hors des requêtes, par l'administrateur.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}X l@{}}
+\toprule
+\entete \textbf{Mesure} & \textbf{Valeur}\\
+\midrule
+\code{python -m turboai.cost} : validation santé et tableau des seuils & 3,58 s écoulées, 19,99 s de CPU utilisateur\\
+\code{/v1/explain}, 10 appels sans charge concurrente & 5,39 ms en moyenne, 6,31 ms au maximum\\
+Construction de l'index, 80 morceaux de 60 mots & 25,8 s\\
+Retour arrière Compose entre deux images & 5,96 s jusqu'au premier \code{/health} sain\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les durées des runs MLflow existants (environ 0,04 à 0,11 s) ne sont pas des durées d'entraînement, car le suivi est appelé après la validation croisée : le temps d'entraînement n'est pas disponible dans les artefacts actuels. Le temps de réponse de l'assistant n'a pas été mesuré comme un benchmark, et les 10 appels d'explication ne constituent pas un test de charge.
+
+\subsection{Tests et qualité}
+
+La suite complète compte 209 tests réussis dans l'environnement contenant les artefacts locaux ; Ruff passe sur le code, l'interface et les tests, qui est aussi le périmètre vérifié par la CI. Les tests couvrent l'API, la sécurité et les rôles, l'assistant, l'explication, la surveillance, le calcul du coût, les tests de comportement du modèle et la fiche du modèle. Une fiche du modèle, dans le dossier de documentation du dépôt, décrit l'usage prévu, les données, le seuil livré et les limites. Un module de surveillance calcule l'indice de stabilité de population $\mathrm{PSI}=\sum_i (a_i-e_i)\ln(a_i/e_i)$, où $e_i$ et $a_i$ sont les parts de vols attendues et observées dans la classe $i$ (stable sous 0,1, à surveiller entre 0,1 et 0,25, dérive marquée au-delà), pour détecter la dérive, et la route \code{/stats} donne les requêtes, les codes et la durée moyenne.
+
+% =================== 13 ===================
+\section{Risques, éthique et limites}
+
+\subsection{Risques et mesures}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\entete \textbf{Risque} & \textbf{Mesure ou limite}\\
+\midrule
+Fuite de données & Variables de santé cachées exclues, validation et test groupés par moteur\\
+Seuil trop alertant ou trop laxiste & Seuil par le coût sous contraintes de rappel et de spécificité, alarme sur deux vols\\
+Injection dans un document & Filtrage à l'indexation, balises, sources contrôlées\\
+Divulgation d'un document réservé & Filtrage des droits avant la recherche\\
+Hallucination de l'assistant & Score minimal, JSON validé, phrase de refus, vérification des sources\\
+Dérive des données ou du modèle & Indice de stabilité calculé, comparaison manuelle\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Éthique et décision humaine}
+
+Les données moteur sont simulées et ne contiennent aucune donnée personnelle ; le corpus est fictif. Le modèle recommande et le responsable décide : une alarme ne déclenche ni inspection ni dépose. Un moteur non signalé n'est pas garanti sain, le type de dégradation est indicatif et la RUL ne doit pas décider seule d'une dépose.
+
+\subsection{Limites actuelles}
+
+\begin{itemize}
+\item Données simulées, 34 moteurs seulement : la variabilité par moteur reste importante.
+\item Le test final n'a pas été rejoué au seuil livré 0,35, et il ne peut plus servir à comparer de nouveaux réglages.
+\item Les cibles du type (F1 macro 0,80) et de la RUL (gain de 30\,\%) ne sont pas atteintes ; l'ADR 006 reste proposé.
+\item Le déploiement sur une machine séparée, la connexion à l'interface déployée et l'accès au remote DVC depuis un autre poste ne sont pas validés (ADR 008).
+\item Pas de comptes individuels, de limitation de débit ni de TLS ; pas de base de données de production.
+\item La connectivité du conteneur vers Ollama n'a pas été testée dans le déploiement.
+\end{itemize}
+
+% =================== 14 ===================
+\section{Conclusion}
+
+TurboAI montre qu'une chaîne complète de maintenance prédictive peut être livrée de bout en bout : données fusionnées, modèles évalués par moteur, seuil d'alerte justifié par le coût, explication des alertes, API sécurisée par rôle, assistant documentaire sourcé, déploiement conteneurisé et publication versionnée. Le modèle de santé répond aux critères fixés, alors que les modèles de type et de RUL améliorent la baseline sans atteindre leurs cibles. Les intervalles de confiance par moteur rappellent que ces résultats doivent être lus avec prudence.
+
+Les prochaines étapes sont un nouveau test indépendant pour valider le seuil livré, davantage de moteurs, la validation du déploiement sur une machine séparée, la surveillance automatique de la dérive, des comptes individuels avec limitation de débit et TLS, et une validation sur des données d'exploitation avant tout usage réel.
+
+{\footnotesize Référence : Arias Chao, M., Kulkarni, C., Goebel, K. et Fink, O. (2021). \emph{Aircraft Engine Run-to-Failure Dataset under Real Flight Conditions for Prognostics and Diagnostics}. Data, 6(1).\par}
+
+\end{document}
